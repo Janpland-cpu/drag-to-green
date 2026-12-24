@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121a30">
 <title>他在千度经历了啥？ · 只要拖到绿色</title>
-<style>:root{--ink:#131522;--paper:#fffaed;--sun:#ffcc35;--red:#ed4128;--ice:#74ecd4;--edge:solid max(2px,.163em) var(--ink)}
+<link rel="preload" as="image" href="assets/opening-portrait-9a747cb7f389.webp" fetchpriority="high" media="(orientation: landscape)"><style>:root{--ink:#131522;--paper:#fffaed;--sun:#ffcc35;--red:#ed4128;--ice:#74ecd4;--edge:solid max(2px,.163em) var(--ink)}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;font-weight:700;background:#101629;color:var(--paper);user-select:none;-webkit-tap-highlight-color:transparent}
@@ -416,7 +416,7 @@ form{padding-block:0}form input{min-width:0;flex:1;border:2px solid;padding:.49e
   .splash .hit,.hit{max-width:92%}
   .target small{font-size:.78em}
 }
-</style>
+.openingPortrait{display:block;width:100%;height:100%;object-fit:cover}</style>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1575,7 +1575,13 @@ function art(code,cls=''){
   }
   return `<span aria-hidden="true" class="panel ${n===2?'wide':'square'} ${cls}" data-art="${code}"><img alt="" draggable="false" src="${cache[id]}" style="width:${n*100}%;left:-${k%n*100}%;top:-${Math.floor(k/n)*100}%"></span>`;
 }
-function avatar(code){return `<span class="avatar">${art(code)}</span>`}
+const openingAvatar="assets/opening-portrait-9a747cb7f389.webp";
+function avatar(code){
+  if(openingAvatar&&frame.id==='subscribe'&&code==='work2'){
+    return `<span class="avatar"><img class="openingPortrait" src="${openingAvatar}" width="256" height="256" alt="" fetchpriority="high" decoding="async"></span>`;
+  }
+  return `<span class="avatar">${art(code)}</span>`;
+}
 const logo=`<div class="logo">他在<span>千度</span>经历了啥<i>?</i></div>`;
 function tab(){
   return ['2026　东大','2014　硅谷','2014　实验室','2014　董事会','2015 — 16　千度','2016　深夜','2016 — 26','2026　东大'][frame.act];
