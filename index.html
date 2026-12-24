@@ -2,10 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="preload" as="image" href="assets/shot-travel0-ab8979f05086.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121a30">
-<title>他在千度经历了啥？ · 只要拖到绿色</title>
-<link rel="preload" as="image" href="assets/opening-portrait-9a747cb7f389.webp" fetchpriority="high" media="(orientation: landscape)"><style>:root{--ink:#131522;--paper:#fffaed;--sun:#ffcc35;--red:#ed4128;--ice:#74ecd4;--edge:solid max(2px,.163em) var(--ink)}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a30'/%3E%3Cg fill='%23ffcf2c'%3E%3Ccircle cx='32' cy='13' r='6'/%3E%3Crect x='9' y='27' width='46' height='10' rx='3'/%3E%3Ccircle cx='32' cy='51' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<title>他在千度到底经历了什么？ · 重生2014，我是AI教父的老板</title>
+<style>:root{--ink:#131522;--paper:#fffaed;--sun:#ffcc35;--red:#ed4128;--ice:#74ecd4;--edge:solid max(2px,.163em) var(--ink)}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;font-weight:700;background:#101629;color:var(--paper);user-select:none;-webkit-tap-highlight-color:transparent}
@@ -416,8 +418,361 @@ form{padding-block:0}form input{min-width:0;flex:1;border:2px solid;padding:.49e
   .splash .hit,.hit{max-width:92%}
   .target small{font-size:.78em}
 }
-.openingPortrait{display:block;width:100%;height:100%;object-fit:cover}</style>
-</head>
+</style>
+<style>/* 任务和账本共用同一入口。窄屏让当前任务独占一行。 */
+.objective-bar,.objective-result{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-width:0;
+  width:100%;
+  color:var(--paper);
+  background:#0c1933ee;
+  border:1px solid #7696c97a;
+  border-radius:.45em;
+  box-shadow:0 .13em 0 #050c18;
+  line-height:1.3;
+  white-space:nowrap;
+}
+.objective-bar{gap:1em;min-height:3.24em;padding:.45em .92em}
+.objective-bar>.icon,.objective-result>.icon{width:1.04em;height:1.04em;color:var(--sun)}
+.objective-lead,.objective-facts,.objective-meter>span{display:flex;align-items:center}
+.objective-lead{flex:1;gap:1.1em;min-width:0;text-align:left}
+.objective-meter{font-size:.86em;color:var(--sun);font-weight:900;letter-spacing:.035em}
+.objective-meter>span{gap:.18em;margin-top:.22em}
+.objective-meter i{flex:1;height:.22em;background:#657995;border-radius:1em}
+.objective-meter i.done{background:var(--sun)}
+.objective-lead strong{font-size:1.09em;font-weight:900;text-overflow:ellipsis;overflow:hidden}
+.objective-bar.earned{border-color:#6af0cd96}
+.objective-bar.earned strong{
+  color:var(--ice);
+  animation:objective-reward .38s cubic-bezier(.23,.7,.4,1.37);
+  transform-origin:left center;
+}
+.objective-facts{gap:1.1em;font-size:.97em;color:#c9d6ef}
+.objective-facts>*+*{border-left:1px solid #7992bb80;padding-left:1.1em}
+.objective-facts b{color:#f8f3ea}
+.objective-wealth{font:900 1.18em/1.1 Arial,sans-serif;color:var(--ice);font-variant-numeric:tabular-nums}
+.objective-wealth.rose{animation:objective-up 1.12s ease-out}
+.objective-wealth.fell{animation:objective-down 1.12s ease-out}
+.objective-result{
+  font-size:1em;
+  min-height:2.76em;
+  gap:.45em;
+  padding:.42em .72em;
+}
+.objective-result>b{color:var(--sun)}
+.objective-result>span{font-size:.88em;color:#b1bdd4}
+.objective-result>span.done{color:var(--ice)}
+.objective-detail{gap:.86em}
+.objective-next{display:flex;align-items:center;gap:.36em;font-size:1.08em;font-weight:900}
+.objective-next>.icon{color:#c33316}
+.objective-detail ul{list-style:none;margin:0;padding:0}
+.objective-detail li{padding:.76em 0;border-top:1px dashed #ad8d66}
+.objective-detail li:last-child{padding-bottom:0}
+.objective-detail li>div,.objective-ledger>div{display:flex;align-items:center;justify-content:space-between;gap:.65em}
+.objective-detail li span{color:#645744;font-size:.83em}
+.objective-detail li .done{color:#00694d}
+.objective-detail li p{margin-top:.22em;color:#604628;font-size:.9em;font-weight:600}
+.objective-ledger{display:grid;gap:.55em;padding:1em;background:#13223b;color:#edf0ff;border-radius:.55em;font-size:.91em}
+.objective-ledger>div:first-child{border-bottom:1px solid #708eaf7d;padding-bottom:.63em;color:var(--sun)}
+.objective-ledger>div:nth-child(2){font-size:1.18em;color:var(--ice);font-weight:900}
+.objective-ledger b{font:800 1.12em Arial,sans-serif;font-variant-numeric:tabular-nums}
+.objective-detail>small{color:#765936;line-height:1.5;font-weight:600}
+.objective-detail>button{flex-shrink:0}
+@keyframes objective-reward{from{opacity:.5;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes objective-up{0%,60%{color:#ffdf69;text-shadow:0 0 .7em #ffd862bd}}
+@keyframes objective-down{0%,60%{color:#ff947b}}
+@media(hover:hover){
+  .objective-bar:hover,.objective-result:hover{border-color:var(--sun)}
+}
+@media(orientation:portrait),(max-width:710px) and (min-height:550px){
+  .objective-bar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    min-height:4.1em;
+    padding:.4em .74em;
+    gap:.24em .25em;
+  }
+  .objective-bar>.icon{grid-column:2;grid-row:1}
+  /* 给风险控制台最下方的提交按钮留出空间。 */
+  #theatre[data-mode=scope] .objective-bar{min-height:3.38em;padding-block:.18em;row-gap:.12em}
+  .objective-facts{
+    grid-column:1/-1;
+    font-size:.86em;
+    justify-content:space-between;
+    gap:.35em;
+    padding-top:.16em;
+  }
+  .objective-lead{gap:.79em}
+  .objective-lead strong{font-size:1.02em}
+  .objective-meter{font-size:.8em}
+  .objective-meter>span{margin-top:.15em}
+  .objective-facts>*+*{padding-left:0;border:0}
+  .objective-result{font-size:.96em;gap:.28em;padding:.38em .55em}
+}
+</style>
+<style>
+/* 手机和年份共用视口里的主舞台 */
+header .logo{font-size:1.24em}
+.hasGoals .wrap{grid-template-rows:auto auto minmax(0,1fr) auto;gap:.84em}
+#theatre.hasGoals{font-size:clamp(10px,min(1.365vw,2.02svh),34px)}
+.hasGoals .content{min-height:33.6em}
+.hasGoals .cell{aspect-ratio:1.8}
+.hasGoals .film{width:50.6em}
+.hasGoals .narrow .cell{aspect-ratio:1.64}
+.guide{font-size:.88em;font-weight:650;color:#e1e6ff;letter-spacing:.03em;text-align:center}
+footer{position:relative}
+.guide{position:absolute;left:50%;translate:-50% 0}
+.autoPage{width:100%;cursor:pointer;position:relative;touch-action:manipulation}
+.autoPage:focus-visible{outline:2px solid var(--ice)}
+.autoPage>.progress{position:absolute;bottom:-.8em;width:40%;left:30%;background:#dde6ff21}
+.autoPage>.progress i{background:var(--ice)}
+.memoryFlash{align-self:flex-start;display:flex;gap:.6em;align-items:center;font-size:.93em;line-height:1.6;background:#142844;color:var(--ice);padding:.28em .62em;border-radius:.35em}
+.memoryFlash svg{color:var(--sun)}
+#theatre[data-mode="phone"]{background:radial-gradient(circle at 74% 50%,#304c75 1%,#192845 39%,#0a1225 88%)}
+#theatre[data-shot="ban"]{background:radial-gradient(ellipse at 75% 46%,#823238,#271930 49%,#0c1220)}
+.opener{gap:3.45em}
+.opener:before{right:-.2em;width:34em;top:1%}
+.opener .headline{width:37.5em}
+.opener .device{height:34em;width:20em;rotate:2.4deg}
+.keyart,.memoryPic,.timeArt{overflow:hidden;isolation:isolate;position:relative;border:.23em solid #090e1b;outline:.28em solid var(--paper);box-shadow:.64em .67em #070b17;background:#263550}
+.keyart{transform:rotate(-1.2deg);width:100%;aspect-ratio:1.56}
+.keyart .panel,.memoryPic .panel,.timeArt .panel,.backScene .panel{position:absolute;top:50%;left:50%;translate:-50% -50%}
+.keyart .panel{width:100.4%}
+.keyart:after,.timeArt:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#060915d9 0%,transparent 42%);z-index:1;pointer-events:none}
+.location{position:absolute;top:.98em;left:0;background:var(--sun);font-size:.9em;box-shadow:.2em .24em var(--ink);padding:.36em 1em;color:var(--ink);transform:skew(-9deg) translateX(-.15em);font-weight:950}
+.heroWords{position:relative;z-index:3}
+.opener .headline h1{font-size:2.89em;line-height:1.16;text-align:left;white-space:nowrap;margin:-1.13em 0 .47em .33em;letter-spacing:-.055em;paint-order:stroke fill;-webkit-text-stroke:.19em #091024;filter:drop-shadow(.08em .09em #070a18);rotate:-.7deg}
+.opener .headline h1 span{paint-order:stroke fill;color:#ffcf2c}
+.opener .headline h1 span:after{z-index:-1}
+.opener .headline br{display:none}
+.heroLine{position:relative;margin:.28em 0 0 1.2em;display:flex;align-items:baseline;gap:.76em;font-size:1.07em;line-height:1.65;max-width:96%}
+.heroLine strong{color:var(--ice);font-size:.87em;flex:none}
+.heroLine p{font-weight:680;color:#fff9e7;max-width:25em}
+.brandword{display:inline-flex;align-items:center;font:1000 1.72em/1 Arial,sans-serif;color:#111d34;letter-spacing:-.055em}
+.brandword i{color:#148c73;position:relative;width:.72em;height:.72em;margin:0 .11em 0 .15em;display:inline-block}
+.brandword i:before,.brandword b{background:currentColor;position:absolute;border-radius:.042em}
+.brandword i:before{content:'';left:0;top:41%;width:100%;height:18%}
+.brandword b{left:40%;width:20%;height:52%;border-radius:.04em;transform-origin:50% 0}
+.brandword b:first-child{top:0}
+.brandword b:last-child{bottom:0;transform-origin:50% 100%}
+.brandword.divide i,.brandword.waiting i{color:#df361c}
+.brandword.divide b,.brandword.waiting b{height:20%;border-radius:50%}
+.brandword.divide b{animation:divide .88s cubic-bezier(.7,-.22,.2,1.3)}
+.brandword.divide{animation:smack .86s ease-in-out}
+.brandword.restore b{animation:divide .92s ease-in reverse}
+.brandword.restore{animation:smack 1s ease-in-out}
+@keyframes divide{0%,48%{height:52%;border-radius:.04em;background:#148c73}100%{height:20%;border-radius:100%}}
+@keyframes smack{0%,44%,100%{scale:1}58%{scale:1.18;rotate:-4deg}72%{rotate:2deg}}
+.brandword.plus i:before{box-shadow:0 .1em .25em #61fab055}
+.opener .product{justify-content:space-evenly}
+.opener .plan{padding:1.65em 1.3em}
+.opener .plan strong{font-size:3.25em}
+.opener .plan p{font-weight:700}
+.opener .appname{padding:.42em 0}
+.opener .notice .brandword{font-size:2.02em}
+.opener .notice{gap:1.12em}
+.opener .notice strong{color:#131b35}
+.opener .feed p{padding:.3em .12em;border-bottom:1px solid #161c3118}
+.opener .feed p:last-of-type{border:0}
+.opener .feed .lead{aspect-ratio:1.46}
+.opener .feed .lead b{font-size:1em}
+.phoneNext{display:flex;justify-content:center;gap:.34em;align-items:center;color:#376257;font-size:.93em;padding:.8em .1em}
+.phoneNext svg{animation:point 1.15s infinite}
+.oldShot .quote h1{font-size:2.48em;margin:.7em 0}
+.oldShot .quote h1>span{white-space:nowrap}
+.oldShot .polaroid{animation:reveal .45s ease-out}
+@keyframes reveal{from{scale:.87;opacity:.2;translate:0 2em}}
+/* 十二年前的录用审批单 */
+.archiveDeck,.arrival{display:flex;align-items:center;justify-content:center;gap:3em;width:100%}
+.flashback{width:33em;position:relative}
+.memoryPic{aspect-ratio:1.45;rotate:-2.75deg}
+.memoryPic .panel{width:105%}
+.flashback h1,.arrival h1,.comeback h1,.scout h1{
+  font-size:3.03em;letter-spacing:-.052em;transform:skew(-9deg) rotate(-3deg);
+  font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.16em #0d1020;filter:drop-shadow(.05em .09em #070c18)}
+.flashback h1{margin:-1.83em 0 0 .14em}
+.flashback h1 span,.arrival h1,.comeback h1,.scout h1 span{color:var(--sun);paint-order:stroke fill}
+.dossier{width:26.7em;padding:1.5em 1.6em 1em;min-height:30em}
+.dossier .tag strong{letter-spacing:.06em}
+.personRow{display:flex;gap:1em;align-items:center}
+.personRow .avatar{width:5.5em;height:5.5em;border-radius:.25em}
+.personRow h2{font-size:1.57em;margin-bottom:.26em}
+.personRow em{margin-left:auto;transform:rotate(-12deg);color:#c03422;font-style:normal;padding:.3em .45em;border:.23em double;font-weight:900}
+.dossier dl{display:grid;grid-template-columns:1fr auto;border-block:.12em dashed #a88860;gap:.82em .3em;margin:0;padding:1em 0;font-size:1.02em}
+.dossier dt{color:#705340}
+.dossier dd{margin:0;text-align:right}
+.tooLate{text-align:center;font-size:1em;color:#a62a1e}
+.tooLate b{font:1000 1.29em Arial}
+#rewindHold{position:relative;isolation:isolate;overflow:hidden;min-height:3.5em;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#rewindHold span{display:flex;align-items:center;justify-content:center;gap:.7em}
+#rewindHold .icon{rotate:-25deg}
+#holdHint{font-size:.85em;text-align:center;color:#785237;min-height:1.65em}
+.jumpLayer{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;background:#050b1cef;overflow:hidden}
+.jumpStage{position:relative;overflow:hidden;width:min(96vw,87em,148svh);aspect-ratio:1.5;background:#131c39;border:.28em solid #fffbef;box-shadow:0 0 7em #188dee80}
+.backScene,.speedLines{position:absolute;inset:0;overflow:hidden}
+.backScene .panel[hidden]{display:none}
+.speedLines{background:repeating-conic-gradient(from 22deg,#ffb60044 0 .28deg,transparent .28deg 5deg,#7aeaff88 5.1deg 5.45deg,transparent 5.5deg 11deg);mask-image:radial-gradient(ellipse at center,transparent 30%,black 80%);animation:tunnels 1.9s linear infinite;scale:2}
+@keyframes tunnels{to{rotate:50deg}}
+.jumpInfo{position:absolute;bottom:0;left:0;width:100%;padding:3.4em 5% 1.2em;display:grid;gap:.67em;background:linear-gradient(transparent,#090e21 93%)}
+.timeYear{font:italic 1000 8em/.85 Arial;letter-spacing:-.065em;color:var(--sun);paint-order:stroke fill;-webkit-text-stroke:.09em var(--ink);filter:drop-shadow(.06em .055em #df4324)}
+.jumpStatus{font-size:1.7em;font-weight:950}
+.meter{height:.78em;width:100%;background:#ffffff33}
+.meter i{display:block;height:100%;background:var(--ice);scale:var(--rewound,0) 1;transform-origin:left}
+.jumpInfo small{color:var(--ice)}
+.marketReplay{position:absolute;top:1.1em;right:1.2em;background:#0b0e22e0;padding:.43em .95em;font-size:1.22em;transform:skew(-8deg);color:var(--ice)}
+.marketReplay span{font:bold 1.3em Arial;margin-left:.3em}
+
+/* 时间跳转的落点和目标 */
+.arrival{gap:2.58em}
+.timeArt{width:36em;aspect-ratio:1.38;rotate:-2deg}
+.timeArt .panel{width:110%}
+.dateStamp{position:absolute;z-index:2;bottom:.04em;left:.19em;font:italic 1000 6.3em/1 Arial;color:#ffef94;letter-spacing:-.06em;paint-order:stroke fill;-webkit-text-stroke:.08em var(--ink);filter:drop-shadow(.045em .055em #ed4c2a);animation:reveal .36s ease-out}
+.arrivalWords{width:25em}
+.arrivalWords small,.scout small{color:var(--ice);font-size:1.03em;letter-spacing:.1em;font-weight:900}
+.arrival h1{margin:.36em 0;font-size:3.32em}
+.jobchange{font-weight:800;color:#cdcfe4;display:flex;align-items:center;gap:.73em;margin:1.6em 0}
+.jobchange b{color:var(--ice)}
+.arrivalWords p,.vow p,.scout p{line-height:1.62;font-size:1.28em;text-wrap:pretty}
+.arrivalWords p b{color:var(--sun)}
+.arrivalWords p+p{margin-top:.35em}
+.scout,.vow{width:26em}
+.scout h1{margin:.44em 0;font-size:3.54em}
+.debt{margin:1.9em 0 .74em;background:var(--paper);box-shadow:.24em .27em #0a0e21;rotate:-2deg;color:var(--ink);font-size:1.2em;padding:.68em .79em;display:flex;align-items:center;justify-content:space-between}
+.debt strong{font:1000 1.63em Arial;color:#d5391e}
+.comeback{gap:3em}
+.comeback .keyart{width:36em;aspect-ratio:1.31}
+.comeback .panel{width:116%}
+.comeback h1{font-size:2.84em;position:absolute;bottom:.53em;left:.43em;z-index:3;white-space:nowrap;line-height:1.12}
+.comeback h1 small{display:block;color:#fffdf3;paint-order:stroke fill;font-size:1.48em}
+.vow p{margin:0 0 1.26em}
+.vow h2{font-size:1.54em;letter-spacing:.01em;color:var(--sun);transform:skew(-8deg)}
+.vow ul{list-style:none;display:grid;gap:.73em;padding:0;margin:1.08em 0 0}
+.vow li{display:flex;gap:.85em;align-items:center;padding:.62em .88em;background:#fff6da;color:#0b172e;font-size:1.15em;box-shadow:.21em .22em #070a19;animation:reveal .26s both}
+.vow li:nth-child(2){animation-delay:.18s}
+.vow li:nth-child(3){animation-delay:.36s}
+.vow svg{color:#ba391a}
+#theatre[data-shot="recognize"]{background:radial-gradient(ellipse at 38% 45%,#926632,#49383e 46%,#101427 85%)}
+#theatre[data-shot="year"]{background:radial-gradient(ellipse at 42% 50%,#3069a3,#142b50 56%,#071c39)}
+#theatre[data-shot="payreply"] .hit{font-size:1.93em}
+#theatre[data-mode="end"] .ending{gap:.75em}
+.ending h1{font-size:2.44em}
+#theatre[data-mode=end] .ending p{font-size:1.12em;padding:0}
+@media (orientation:portrait),(max-width:710px) and (min-height:550px){
+  #theatre,#theatre.hasGoals{font-size:clamp(10px,min(3.73vw,1.75svh),24px)}
+  #theatre.hasGoals{font-size:clamp(10px,min(3.73vw,1.69svh),24px)}
+  header .logo{font-size:.89em;letter-spacing:-.07em}
+  header .chapter{font-size:.8em;letter-spacing:-.035em}
+  header .tools{font-size:.89em;gap:.34em}
+  .hasGoals .wrap{min-height:min(95svh,61em);grid-template-rows:auto auto 1fr auto;gap:.71em}
+  .hasGoals .content{min-height:0}
+  .hasGoals .film{width:95%}
+  .hasGoals .cell,.hasGoals .narrow .cell{aspect-ratio:1}
+  .guide{font-size:.83em;bottom:calc(100% + .55em);width:100%;text-align:center}
+  footer:has(.guide){margin-top:1.35em}
+  .autoPage>.progress{width:74%;left:13%;bottom:-.44em}
+  #theatre[data-mode=end] .ending{gap:.6em}
+  #theatre[data-mode=end] .ending h1{font-size:2em}
+  #theatre[data-mode=end] .ending p{font-size:1.04em}
+  .opener{gap:1.2em}
+  .opener .headline{width:98%;text-align:left}
+  .opener .keyart{aspect-ratio:2.18}
+  .opener .headline h1{font-size:1.85em;margin:-1.22em 0 .4em .24em;letter-spacing:-.07em}
+  .opener .keyart .panel{top:54%}
+  #theatre[data-shot="feed"] .keyart .panel{top:70%}
+  .location{font-size:.72em;top:.79em}
+  .heroLine{display:block;max-width:none;margin:0;font-size:.94em;line-height:1.45;text-align:center;text-wrap:pretty}
+  .heroLine p,.heroLine strong{display:inline}
+  .heroLine strong{font-size:.96em;margin-right:.62em}
+  .opener .device{font-size:.98em;rotate:0deg;width:21.5em;height:30.4em;gap:.57em}
+  .opener .plan{padding:1.14em 1.18em}
+  .opener .perks{gap:.56em}
+  .opener .notice{gap:.87em}
+  .opener .feed .lead{aspect-ratio:1.84}
+  .oldShot .quote h1{font-size:2.23em}
+  .oldShot .quote{text-align:center}
+  .oldShot .quote small{justify-content:center}
+  .archiveDeck,.arrival{flex-direction:column;gap:1.44em}
+  .flashback{width:94%}.memoryPic{aspect-ratio:1.83}
+  .flashback h1{font-size:2.19em}
+  .dossier{width:98%;padding:1em 1.27em .86em;gap:.8em;min-height:24em}
+  .dossier .personRow .avatar{width:4em;height:4em}
+  .dossier dl{gap:.56em}
+  .jumpStage{width:94vw;aspect-ratio:.72}
+  .backScene .panel{width:210%}
+  .timeYear{font-size:6.4em}
+  .marketReplay{font-size:.98em}
+  .timeArt,.comeback .keyart{width:94%;aspect-ratio:1.09}
+  .timeArt .panel,.comeback .panel{width:139%}
+  .dateStamp{font-size:5em}
+  .arrivalWords,.vow,.scout{width:94%}
+  .arrival h1{font-size:2.72em;margin:.27em 0}
+  .jobchange{margin:1.3em 0 .68em}
+  .arrivalWords p,.vow p,.scout p{font-size:1.09em;line-height:1.56}
+  .futureKid{gap:1.9em}
+  .scout h1{font-size:2.35em;margin:.46em 0}
+  .scout h1 br{display:none}
+  .debt{margin:1.15em 0 .74em;font-size:1.07em}
+  .comeback{gap:1.47em}
+  .comeback h1{font-size:1.95em}
+  .vow p{margin-bottom:.7em}
+  .vow ul{gap:.52em;margin:.68em 0 0}
+  .vow h2{font-size:1.25em}
+  .vow li{font-size:1.03em;padding:.53em .8em}
+  .memoryFlash{font-size:.85em}
+  #theatre[data-mode="stock"] .stock{padding:.58em 1em}
+  #theatre[data-mode="stock"] .stock svg:not(.icon){margin-top:.34em}
+  #theatre[data-shot="payreply"] .hit{font-size:1.34em}
+}
+@media (orientation:portrait) and (max-height:730px),(orientation:portrait) and (min-aspect-ratio:64/100){
+  .opener .keyart{aspect-ratio:2.69}
+  .opener .device{height:29.7em;font-size:.92em}
+  .opener .headline h1{font-size:1.79em}
+  .opener .feed .lead{aspect-ratio:2.1}
+  .opener .location{font-size:.69em}
+  .hasGoals .cell,.hasGoals .narrow .cell{aspect-ratio:1.17}
+  .hasGoals .cell .wide{width:130%}
+  .timeArt,.comeback .keyart{aspect-ratio:1.45}
+  .timeArt .panel,.comeback .panel{width:105%}
+  .archiveDeck{gap:1.2em}
+  .memoryPic{aspect-ratio:2.08}
+  .dossier{min-height:22em}
+  .opener .heroLine{font-size:.89em}
+}
+@media(orientation:landscape) and (max-height:510px){
+  #theatre.hasGoals{font-size:clamp(6px,min(1.35vw,2.16svh),12px)}
+  .hasGoals .content{min-height:31em}
+  .hasGoals .cell{aspect-ratio:1.91}
+  .hasGoals .film{width:46em}
+  .opener .device{font-size:.91em}
+}
+@media(prefers-reduced-motion:reduce){
+  .speedLines{display:none}
+}
+/* 单人肖像的视觉重心在上部。手机宽幅裁切保留发际线，避免把脸裁到眼睛。 */
+.memoryPic .panel[data-art="life1"],
+#theatre[data-shot="reply"] .keyart .panel:is([data-art="switch3"],[data-art="switch2"],[data-art="return1"],[data-art^="future"]){
+  top:0;translate:-50% 0
+}
+.live .panel:is([data-art="cast2"],[data-art="team3"],[data-art="cast4"],[data-art="team2"]){
+  top:0;translate:-50% -5%
+}
+.live .panel:is([data-art="life3"],[data-art="jin0"],[data-art="crew0"],[data-art="crew3"],[data-art="switch0"]){
+  top:0;translate:-50% 0
+}
+@media(orientation:landscape){
+  .cell .panel:is([data-art="crew0"],[data-art="crew1"],[data-art="life3"],[data-art="switch0"],[data-art="switch3"],[data-art="return1"],[data-art^="future"]){
+    top:0;translate:-50% 0
+  }
+}
+@media(orientation:portrait),(max-width:710px) and (min-height:550px){
+  .hasGoals .film .cell:has(.panel:is([data-art^="offers"],[data-art="clash1"],[data-art="crew2"],[data-art="origin1"],[data-art="switch0"],[data-art="return0"],[data-art="signal3"])){aspect-ratio:1.4}
+  .hasGoals .film .cell .panel:is([data-art^="offers"],[data-art="clash1"],[data-art="crew2"],[data-art="origin1"],[data-art="switch0"],[data-art="return0"],[data-art="signal3"]){width:108%}
+}
+</style>
+<style>.openingPortrait{display:block;width:100%;height:100%;object-fit:cover}</style>
+<style>.panel[data-art="origin0"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRhICAABXRUJQVlA4IAYCAADwCgCdASo0ACMAP0WGuFSwKKUjMAgCACiJbAC36+ApXtJysR80ULW+Fj1R92smZFXj5JUnzEoIz3OwcyPrcslk+KCDY81LNLUlhh1hydPXOpr9tsQQoCIQQ8mVZMs42AAA/tlXsgE4nwXi1HNnRU1IzmsUMKg8zg3gj9z96US4LLQRhB0xc1YJCaEL9JhlOkbpW94PerMe6+1We07i2RRcxnMbxXxwY2cNdDhKXs2lxgIIvQAXS95uBuaGBSfC0aKbGNkHf9j2UbCBWBB19Wz5KBO76cRSFsEmRx0SerGPnc0blcQptOvGN/93uHTvkYR1aqQ/dUIWq9MwxIIGQr/GIPZ3OWNs+q2VKVQfTJgivIIUCZIfA4+wgWFkpytYRLY6QSTj5gfQnUmeegEShNQ9CWmWvMHnOiUNyXEZ9npDpwmqmBX+hPnb0vurq8i3lkVhzFy//Ed9pIeQ/q7QBOF1ylLcXpshrM6neUosi8PN6brW1O9BsGIdR28oVnZx6wfCslTQ50CPAEGsqgGCuZunmm29oyB9rB48ZCUE7qShQQCsHVbVoWDdBM+KcN3mBPOQRDWphMZM6e1whoGNedBHfh76LQUu2+PGr8aSigW8Xd3OjgZ1kLRwvAM4C9Tc4+U/1zOlBLXQFgD1CRLMoWYDKjdQBIxdFUBNhSRGC0B1uQBOXtzAAA==)}.panel[data-art="origin1"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRgACAABXRUJQVlA4IPQBAACwCgCdASo0ACMAP0GEsVSvqCQjMAqp8CgJbACdM2c/9sAb3+t9x5g1/JQWiYmzABtauIZc1zVw5mIBSkbBLL1CmEghET65d8PyvNEWLmPH/DsjwS3FsOF4negKie/gAN66OcaNXZhIYHNrD3x9uncHJxFDYIHQeYvAOkaDRBuZoX+MSzTHqUkNkq/xQHI97nvUgKqzDPzNos3Vp42qQLBtsp1t2NwrXhlKUTLiAY04QzXo25I7UfT2a+AsqD+jImpE5oIHZN50RYkTseMz54YI0aFNfd5JX3qmkKkz1KXdRgb8PrBqoI1iufDgKpnbIiOo3EPPFuv0if9b0yc9KbVO574xLdaAvc13CdWkLbQWs4FJlzs+0dOyCp+DB0jh5pVES3KcvpzmZqEzdBuzv6nyRtDeqf3udkwN6AlspD+sNYrHyVcjRSVAqRb5iuWNDzjLT27plhVV+FzVC9ycNK+KgvwEnBU2CmTuK9NJ7UhH+3Sfl0S4GvDtYrpQMJBLpBg1dC6QaWMKVn4wWgbLdej1bNoQeZRtno7l6vWL4i+AJzOg8TE9rdQMmk5Qpk0nagukGvDC0ZJx3OotHhPBS+2m5CuuHWfmRkOWn2lBL6Qxide4E5UZc7f2g+vkmHgmZCNk4e8QrOZD4fxVttGfFKhfRsAAAA==)}.panel[data-art="origin2"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRsoBAABXRUJQVlA4IL4BAADwCgCdASo0ACMAPz2EsFSvqKQjMA1R8CeJbACsOcDW1eQdoPLrZAFvj6lE0H0Iq6CxXw7fvEv0BCuyYBPnQk731rCySOUZsPEBSJrcdPEV2shZjGybWVxiq/GBQkJK5iAA/qwSTargNLxlBWt+xUAc2XSH3ETVaTfrZy0/L3+0ShGa/6rFz+Fp6982y8vQYyB8RR9Cvm2Phz99twHkYppEPAU1mDNHuBSw6okK4hOBd5oEDvW/3RTe5epXHgJdNiAXH9OsskXneg2ozep48GbiGNMaIbq3ykwMoTs/FicTuFoEx8Ns234i5Xq1opejhXnzZjjAutmCBuyHScz6+JF1jNRk8BgGbTKcQJE7naUq78NS1X4Joh3g2Yq+fmiVmgcFv4D0T5asHRkOyud9JhIskAN7cYm8gLQCj+1xtONYuAsGDNbjTIdkEf0XsAGh4Xl7U4tElFSwR7QfYLndTQblB284LTiIzSk6p9GC3ANX+7apFoz0GIkLG45BCKnI6vhDD7E+zZigGOYRASLD0ggaHIbjWkF1KfkkpvwA+ij1XoAEoKqYt6OIGtKAVhwisx/1nnKsjp1w3vaJcQAAAA==)}.panel[data-art="origin3"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRvQBAABXRUJQVlA4IOgBAACwCgCdASo0ACMAP0GErlSvqCOjMAwB8CgJbACnR2PRaCu+iDI2EILnKNBsleMlQqPCk7HWv4FOjQurvsb3XKR8hkhkPhEezaSebSEcUPoeeB6NCX7XoWdri0+7JO4AAPtqzNlOKTn4inf6jrDrM0ENByGGCVhpvjH8hgY7jPfVkTgEgBZO7t7jDPgvFn7ng3OK0QSW4vhiHyzylWvgVVVXdn69M1JCYzohAgr74DtLpJ/1LJCirMsIsqW+Wx+Ua9NTrldNm07CXbUN32QKVH+tTSY30jk5y74oXHNSNxl9YeyG1LH52Md9lc9rodQIAT3HYE2kGXW8k7Y+Qtk8kH13OZjglKyb0cYiomFiAVxPyzV66g6kxntyHy6rjTnjlUYdwGjAnNO1bo5xygf6DM/cmhWGIrSp36ebHySUbKeWzadMTUqwJq5ccaCXO5JN6i87SGfGoWKZ2hvrhanajKqe/Ywbkcwj4fXaykDlH/MO9M+bD4l6nSdq2R8Lf8d3BamwHa15Gfa0q4SXvcVw1p3BbXKJoCmVCe5Cyg1VgjYspXdXcin/MKqAXugRlOytry6D1rv6ulfdgyZidK9um0DMwREdNR4t5SevrLJfLKNA7EGeYI+eArCMi87KFJIjvBKOzJuYXoAAAA==)}.panel[data-art="offers1"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRkgCAABXRUJQVlA4IDwCAAAwCwCdASo0ACMAPzmCsFSvKKQjMA6p4CcJbACdM6T62rTrmmqZuMt3TTtFiLDxCMByII9ataZoUSZwFcrTKAgfmmKdrh0qbL7OLd4yXucqM6W/g1DvguYcI4VaUs9Q2ikTAAD47eXrfjC3albgXMMXOwPXkkB6R7A7MxoSObU+5gIOFczCg/MF5rz7lAVryR73Ri8EwgbXbERwtqIF0T1g+iwRCpDduuk7NAwMcmaq0vKV4mruZm5tlsdpEFaVZ7QwHXwABKp60zeNO5n9SO/wXfQfBXmMOrl/r7zETFpVXk9CGYkYktXjtwfyu8lbAGfHQvnAWqip+nEdxExvBPpDm+WkBjVgRQv41r/CF08BDOPbMnkkxkG0DDu8X1jMZn3E+E420PDCDCm3VzoSINnCCAj7hwPj+a+h4kqi0LPK8qF9oxKSg+jLk+anaaf3uAFptMzgEYl0xfRa454Z5oVsCZXZICw5+hVhUnaRRsN1E3bLccZBFCv/LR5CwKUKT34UtRNURRGnggKFtd2nCofPNgZ+RWbJHmmyPBxWbF1kHL5RYFFUrXVXjvcbhhZn1xYJ4oEdLpK4bbge9xGsjDFUwsNO0iUte1jU8bI5lQeQmtpdYIREjrTvkB3kBJfj8yoWeU/VV7De1H+f7uUZwOxAJeOLGaBPdwWkPn/iufJw+K3cOcNrB1F7j+gUNUQVcIvw+DNyFO5WqPhcWzF02zGnm/b17L3+qAGEslXLZX4Qcg1VVncYfYzpIAcAAA==)}.panel[data-art="cast4"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRhwDAABXRUJQVlA4IBADAADQDwCdASo0ADQAPz2KslSvqaQjMf45IfAniWwArz9UR4EFc3+oTrSOqUdIuaFgLfhITPQ4jOe2k+0cVip7FE6d+winZrf4ngr+QcgzX7mpB6MG4GKQPP9Zsni4jyEZUrXpUyC9DELtgvKuWsWL3IshPK+rWcPSCRJzuIVh32C98o5X6bdlBHAA/q6jYg1S1RPd/RyJbWnSzoG5TxY27yV5XMIbf+1Q/rBd8aZbyo4fodcNgW9kbOtJQR1qcO8+BbFpEI/itgf2+fYGgesnYRisVIgwz18fhiqCtKqalCSDRGsPFVD8q4lPx0XQL3+hnDEtI4c5dmApqA/rgyir8ZualTKR8s7HHZ27qX3KL2+Pd5q3PlpecmFzz7teVkwlJkWq0p3SaXiGEVY8LTpsbtK1PDBPtMZNs9kawm8yMFTv9pyBCG1IcOkoSv4A8ehr5fIhaY6sSRoQkdWVoTP+AVraXj6ROkq3PiTFjlX5X+Y6UOMqpMoj+zSAwyP/eZ7CsjU2vV+hqrQe5ccbxanM27K3/vJmpENZL+5GsB5E184NmxXDY/7m0m4iFOnbbcgCuB+khdU0ENQjUxkOVzaE2oJ970ChU7mrZ1SJMijYrg7Xtnr0DiWvgiQM2gGC7D2PQRQWsT2hVW88POJdJAUP6rECu9DjstmLj1Yskgzo2N8b+NFLg0SA3K9dlpTZv4usoliMvV1NNF/kQSsNM8xXUpotyyc+vuFwBVyFhUDKmfdd/CCF6K3g28PRRJ8fdElQArgUdARY02Uj44HdfI5XpidsuRPCGfNXuyqFNAPe6AX4vFfHyi5gJ8RMmfLgDL9Xc8t837obHRLEbrHzqvqaNR8zEttKCZeTP6CaPtXGvYVGS+LWuomsqqPQEi+6XWI1EMKxefgU3w0VvfwPiUNZa8lsrotd2N1BA2mq2IodBWuea9Cp8bRdonoXPs7jpXq46DpXtYKT1k/WEkA/5CS7IkzgTByVWShNOiiJydcG/FabdAbwLm+PLCVd7zHnQ2/LQ+f+tMVLkjOYmHT++cWPw4AA)}.panel[data-art="switch2"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRu4BAABXRUJQVlA4IOIBAADQCgCdASo0ACMAP0WIuVSwKKWjMAgCACiJbAC2ie7jkagEYu+cV9ZJ1l7bcarttFlEyfkvYxYpsxLFi8izQYzigRtDPctBcOplVClupKBZ2nqbVfGBlWXSHWBde13kKAD+y+oif9XN7rMn1Yeo6BC+n+mY/vbDYEDuAvWcG1cC7bkftKBZPfLE6O81q8IEPcWOalEq+OMJZmiDIe6A9JEmKNZ3d4RmHgDy0mRjrBB2d9Lm11V+BeTsSWQVwP4W1xMKwq3V/JLmO6PYvGboHnwG5IjqRHdw7y9OSGQm4wHNVgbvVXIJyHPQEh84gebAQXYAomYPwGvFOb/Xe66ABSbeUwRNb3IicOUpK7DtBS55fSWloMgtjJ/LkhkCItCuEu9CFS4y+9jzkwqGIK0WBWIlF9oZDs3DGavJvQtLDF8Iiv15/nNGOkD27gWnaFbWCswBT/taFltYFpNeviTNcxI3N81IqqF8M770RUZYZT9EnxegIDmKNdWbCHRBhWpfyxh73p6wkIMbBXjBoxigdMK8evYJrODSb89e0ilFltEUCperAq5vu1sJweI61z9YFbQnPxBozZndDwQegqN8vPSRcO0pzua76AQlzRAOgZjMuQvewhamZPaphItq3DsZczVUAA==)}.panel[data-art="scenes0"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRowCAABXRUJQVlA4IIACAACQDQCdASo0ADQAPzmArVSvJ6OjMepJ4CcJbACyS9XOYUO3u2APWu89CzcCEO/db4WEUnx5VovdK1uHQ9UmSvXv7Q2BJqPfLhQgPXH9TgRpIXgJzOp2XhVSD/hVUdHPWAOSOd+c5lSGxWkUBAK2wTPawCjnyZgA/tlaHgmcve53LDYfg8TvZsz7G8v7Es3TSB3QZzFm0Jnfb3xKw7fmgyuWTLo83NDNhBJmdvHrgsePARvRoZcMsJMrh0OFNmQiPtI6zllWkMivRcodmdlvFEPQBm6rNyuqsBP7t/mR185kXIauzWpDqSawVvNlg2hOBUUsMWfm5stW1XRlSEaWcEhCDkBbZy1gsq/ak9idg/cwOYoJGPpbjxjN64HCLPMLOrOtv7k1uGvKle898PDbAfxn8n8gwQUGJJFm9/P1GLbLa5YdFNsd5UD8mrl1NiWwpuf5YaJmOa7RFz7VKU27H/xrZuQGaiGFJLLNbhKT7VW9EjHFJ+6QrzzK26tCMg9rrVRe0zWYHbvMTf5kGcoYPFyHIBgCYythqsBVGFGi4fRntE1D6siWV4V4xppFb+tdrt1eqG6iu/Q5cNYPV5kirk89pGrObQBWwtgSdvPyAh+zWX9XRk2pzKVTzI72F7Mf5XR1O6n3kpfrbpL1PjhGxHs6abhjX1E1lpKXkq9+TPHS1tEubhUFDSLlbT3hkdLRo4El/kNJ4yXQdQ+i8H7kzQFwwXL9lOm+aWPnBn3Zhm8//w1odkkKHbjaZ843k5BFdC7hCL6OR8Pclg51rUTKlte8LTAAyPZiUQ37Y9x3dOq4TQTIFqJ5KTLT9BKWsx1ViYF752URPCvvhOIPsH3QiAAA)}.panel[data-art="life0"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRjACAABXRUJQVlA4ICQCAABwDACdASo0ACMAP0GEsFSvqCQjMAqp8CgJbACsMwOJMrZrDuwh1suTTYNFi/ARiNKsz/+i150OnAUzGYSbAs9R9O4NARzIka6q8NBpyqv1AcVqlhSBcG8+d85trWjOxp3CPYXPRcmKOatUYgAA/s0saik8sp2ryWUCTr46T68GvsF+US3CZCByhmH+1QKlgrI0BO5wKRSk7VseG5oECuBnUnk20v7jKgw1bLPRQAlqglhLw49O7ul82nUQy6xIDVyPJMvAfWWm76aTqZAUuLyvXNy/7ctqaenBOJoI7Rx1YdFtsb6QD52XjdZh9nYkWDWMHN/ZuSVUP/WaHltaZ928IZ6+xyAZFqUNJmSctrbnv2951ocWNdD/eIlWlZi8owyDoByj0PcaWZl9yRFtpWO6Lb23MFTJzCbtdj0GXczU4EP1xBLEnyzjYqC2rhYOA/UHjSix+HWwoU8fUem4tKzHl+9IDQn1SkKKPdBqxUsiXF9GBjrdoqZkwQHndY0iKLVlElZSXER+V5nn/uAKPzU867pY6kIyEE9Q4+Z03MIv3RxNMf0skMTIJU1GI8KDEsgPVsAXNjNZoU97pD++CKIjpG+aX/7uVNFX3FvXpr9cmBEyAogAOw94QZ/Ivkvykt7nF5xEnUj+Y0uFiivMo++ZIfsZUnCbQkQ9+d1ZIOoil4FMprRp81RSPgqWL4/qvXAsAiT9OMh/N2zX94zIKCj4sPqIAA==)}.panel[data-art="life1"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRvgBAABXRUJQVlA4IOwBAAAwCwCdASo0ACMAP0WIuVSwKKWjMAgCACiJbACxH0X/dmSU18sMfTtVTumpAw3KED/xGHUTiHWnVkRFExszUGbf06UNVMYHOqYXypEMW/yyzkVx1qcQmbbn5C6mwUqftuMGAAD+qRfjnQNA6DFjqGNXZqJy2G10FExBXY2JF9WPEfYRm7oozB3ImJlrPQCAjPcS3HXYZVYc9AzWLyYqiNanovEajbBD+t4WYUb4JMyoMdNoud8YXylww8qjioLhS8p5bjcV+riRUiJ94u+FXoGC+thdURy5tZY9encRXXIrtPElrVIg7tgRPD1i5En5rqYp0zK3qI2wmkIyFsm4DOlbRCJzeweVIhAwG5eBNdxVrT5uCLhMWy2ve+0a+FBFKpPl7wV0AcjQ8/pYFYIX+TQSnuA9HH6ZPcbGY0STxnaAiT3rk3dC222x3zEdxqhLxOm6iOeCmSFGfRZmjZN8/S5PXW8N71jDJC+acyTah/L8yYk7Wx9zIl90o1CNWm6GN4WEmj1EM6e5axAfAwSxpvSlRy7ORWtPGBkAGMzZm5uSszpVkf81v9nmrkb5QyBs0AE8+Aw10WcK+UrB8KkUC95mJXTQXeoIq+pMyTVLmNq/+QwwhYZRRuEWZmd/z2Ebzii0CEhnPZDDo/lvAAA=)}.panel[data-art="crew3"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRhoCAABXRUJQVlA4IA4CAAAQCwCdASo0ACMAPz2AslSvp6QjMAwB8CeJbACdMuOEgA2q3dwDXvkifClD3VBRTiOeLQ+bpOMx8Ebxu78x1uINarieMwIV7U/ZjKZ0/b2K4FWLrQKohWzrDsPZc+AxtAnAAPjuVYHgJzMKAFWbwoM0WhsSMBU6buisqpVW8NdwzppywCzWU6UBuoDWL23O9KsQyPihSLGuH38vlhgxugj+W+kVYQ1zYkhtmdzsifqvmPCnjOTmrAEs4/LIyqbujHjaBNuR2VMo4cMxE11VL5Zy2PNyjK//ECwNpzkXgqT+2EI1lFpmcfifr1+8Xe/v/RPNbafUrpvNflxN+bqx1mFFxGwEH23J12aWa5aJva11lTnjBFNjeb7aj0M+zWRkkIiFQfxOxs/7DYPpBBxD1y/5iI+05jjpmw3Q8kOJ3uqqe8Rd6faklIlLsg07n1O4842+4ivYNV+//DgBI8unwmP7LxPBn+HuMN/0HNhnefGHu7Ahwgzgw0XwuUnseyse1vRfhy/GjGb+1tPCA9IVb42ayWx/lwSBRd42F0DkeTVqGiaa1DRGOB7NP4hzIyA4pZxMgRTiJdKF4PGPSqu9n6uH0o7NxneAkn0yBwAsy9uiAmsFzxjzcvP+R64A4gV7sNXqf7N/lgwbU0z+56ljJrrEztOZhRgM8ZyalU40poav9SKTNj/rXvYImGkrjQAA)}.panel[data-art="travel0"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRv4PAABXRUJQVlA4IPIPAACwNgCdASqIAFsAPs1WnU2npSKiOrtccPAZiWwAuCdQ1Syi7q7l3ZrHdtp+l7+3+ln0fedU05nenbO94pYpueX5t+6+gljH7Of8n0I+yqO5lK8mtQ52nyc9Au0P1MvBvsAeYP+p8QLz72Av6B/cP2M9lTQD9Zewn00vSMa4ts/XF4GIVxriX/yqn8ZRyqIc/i6hRgiHfR+iW7F86pHhIGtTZaJ6A+wcTnkXaNUqvkOedURSJlLguTiZ0p/+412/Qp37Q5JHaaX9oIJM2AiGLJA4L5b3Hq2do7uvH3J1mKQeSz8JXK3bIV1TQ0JmbCS65t9MVyuNTbwx0NHvtSMyClo9qSox2xC+8dtBkDa+bKAUolh/uZtiSK6dYwawXqxzws6Uul2NgDJSHt0XxdmHZ9eGRnW3NqSCN/D4ZK6jrod1tUOkrqMRFrh8FfhZIrIS/30428Xs8Kg9efcorR4J12l9wIGkvLm51AXRM8Zg4r6veHjz3Vpv0+i65pdDomY5djHmKoWWsGTIrtGfPKWHcBVKS1Xcsbs/mWFTLUN7PMreve8GePKmTz0+q80qNOYaZJBeFPW9RrKHZ4imvZ6tAAD++lvi/Mi/Epd01NX4R2LoXWW3w0icnUmAs/8SVA6Y1v+mztudXwgHEkVYKFIjQY2cQ0fNZ9jx3f3x+/1xJm0jORxe4puZYj4U/LBBTDgjo9U4yuntwYXuvcpiou1BFeC+s28eA2qFwo4zzCdq5nAYFphEoSOxRZgdjGZkJXi7PQ81vq9IkUPdBZzLa1V5jRYRXDmrBd/XFPsvyRXpZjeJ2n64arIVpNg3Y9FhtbS/nEL6/ObnPWBGGnN4SJ88T/D+Hu+ddz+XgNaxPBvZ6/loBmbD1LuqDeewl6qxPRt8iRbXh8Paoh6/PGEKA7V5HaOMCUVrjSWPiq+e87mzSTlE5BcVM/7CL5kKV4LTeYbMolbmohdgw7bBwOELEBeruwlxtcwcrz4bGES3RjOkqrZwt5h8memzaA4mFW9SwZibVWUMmit9QOraVCijCawIZTZGxQGnbfJeOPoIto0iHPYMXk9x+7HgQFfEx7tgJ43ZJ0fwfTvhWjKEuhm4TD99pwNpR5XFpnf/bsUphUWNiEWw8F2/nDn+O0vY2qOIEPvnHYc6i4fW/H/4CdsJyzdBQ1H0PFtjWKzN4GqLSMCVsQtGlbZS0+EbSMUTwOcqSDSj9HrypkDbpRbH64jyLr1MnJqAxBwgH+S3b66g3i35smhST0Vv+3NKX15tNx7+1xPOHBga7PeBH3zvU8eJG+so05zuLY3X/j/1bO+/NqvsHXYZOr5SHgK6kqMQfHnWYKv4IHi31Bt82ktxfov1l+nNlOd8MXt7lg675TKTCeN49XU18/tRlHNbv+O9SaRYV/ULCwlBIyt9h3TJh++xGck/niS3N3V/gwynFZApraUGDGCrmv81Y4yTT3ZjWVFXAJiPE3PWrqvqlHyPZFXYws2Dpaj5V1rUkOqnNMCs4tp+Nd23s09kRLgo4LNANDSMVZW//34QBjm6Mn7/P0gOne+tonndDYMKWXd3wIFh6aZOkSoet1jICsr11jcMyeCdJGMerPQnyfotlgI21h6Ff9bKHrk3WtNObZuVLs3e7b5eqXRx8A9/JhkrwCNP7hiOV+PaTSjlDaJuqgd/iyBfUap8v+Hpn8if19YpkTEw3cHYIcAMOmcU86EnaBTq7dVhHW1XBqNk5WTmEG87GwHatuq3T+POQaJJTqjIqITrOV4hcFwY2JAxWpTCODIRgempO5FMI3QiNZQzrc5ySXSrHdDTcab8H8r+lE12rb0md1QlZLzYkYcJcM057FdfsGz9kp3LjFdpiDAo4Z733H4Ho1I4/hJ0BS5Em32jMMwZtgPesczjfneCowdFzT1EkGum/EsiLOMzgW3++ufAUXQ6WcpCXhHurtyy8cc2NQ8kDlCFGB4EdfzeSN75dt2oBvtvdBVI87m72EYqL/Hihzt2xJwKD+FUP3znq9hX5IB0uj6f2Dp4LbpHfYuBXNAHkPi5GEHZX9xV6UAg1DJGEy3IAo5iAvFCTfeyY29ATTQxrcoCGOByUVMcNz0++ihYveO2/GiC7JXWxV+n9bbmxhU0g7XESMPuhxIC+8MyOWsWW9jThedqnLHhvfCSHbGHO6O6XtN4tIFE4cSSK2iIwa/SqNV9Q6hvte+0E9FcUD1tFwyKiqP3qHuT3xhNkpSoTwPL4TfNXJvHR9hZUzKtVjz7w4W4WnQES2Q4ix9eUFtwIqRsa1aRveeyoXneuILrkWRU4WrWuOA1c/L9qGt6Whj1Cm22n1Vq7TonjSWtBryoaM+7GElCCsIteN4AgLldaKgYq2B9MFKN2JNW6y2HbZjouy5THIEhDBcdWP2KxB8D6VjvfucVWBd1RNDWTisO7j0RXpf5rj7xIv5T+BfTlFrIhC0XBwPLBHIZUlGegHBSeMCDPTz9kwI5G/AIyuXldnrYqgnV0NdlESudaAXQf4eJplY9jNTZDWCUOmhWz5mn0HP0u9NkhsHU8blWcHXok5Imd8MHAnXDCPqyPFdoQFdWDrIMNpoh4PqWYnOZRBMALFA6pw7jnGoG4x1YdqnTbi6yw4B6qtgZequqqJGuVTJ6tljP+ZYpiMVInQAPQ9wAoea2ucQNgHhLMXLwimSvupICSv+7jUN2Qe6XGaSETu/B89H7CrhP2PIQlwW06JTAd7AblnT5li+6eqCNfrpZ6YB1Nr5/3ZA0DBTCu+FnuUP9f4FQNnZkEB8bPF9bhOZl2EsOK9ep+S2+sYY8VClin68POUhUp/qBgNBwmGpux8MpYAeB8IOW95fcPvfInNpqDB2zcAMDQepzcwHLWVASKFRFD2g02sp0EjpmvE3kTOXvkUgtwVAq7TDt2+v7ZBBMgVY1M4Fj4ELIAEF+TASKrXxE3Apc1QU6ze+zqitZmIxccB7GC/at5LyHwpzqJKg7ZyR0SlgyiUEcL/WJiYsV4vrfqSAHKdbvFYNGWPQuKNaZaMi+vKbbCTwxhDZcNjB7PUPfE978HoNk2/3dvLrCrzQTP02SKtTUXAJMmwjmPSw5QO2uNPIrl+0Dd5t9oUjOtvnFoJsBjJPcxVqnvc1Kj/960rzODAYJO4HmAot2z7Fj3J5Jl2iMWVZV/hhXVxxSH8wEhuQb3JQEFxUq1LIhMkWZCH8d9EgeJ+t7jHW17cvS4gk0XauGE+TUtcgBEn5WXw2pLoOMXZZLZtOHA4RbqfcA6Zx4VExF29CRbQeqEET6GJnPaVDf29iG0bLkcD8c5fsweqWcgEuvDlsnARlmAp4ewkRXNSn/a7cybeLOfvqftq71uEU1BaEgmF8eT9y5kYeFxb+dsxOL2+JI9wNaC768WTlpJkuTBi2/j/X6q6a010MRfllNbHD/vb0+l4P26CWxFp8P9on9VDDOEQTn/x4G3pSjhGs9kiNQ5nk3hzjqtp0SXGUS0wwdaiu49sNUPmPq1m5gSYtLZHGDz98aTN2URdJZWsMSOBiKZYphhbjdY6ZdrGOUY8CIJxPgirngo8U+a+IbSNOKeIGs4SRYZBFfezfUT9DwQHHG9DeYEYhnLlNZao9mkXpAhMoDsjRtLETmsz5riKiziAbS+SJ42O1INhyVR1R26Tjxt72EBFz67k2xDTnv3Y32D6GxkvRLt1WniIUquYUeOH/FYWyooeaXz64CKnnXzuGIHuDbqJjVnmQc9MwLoFCwL/ucyXno9SB391SUO1KZdUAPiW0VsuQFQLcJs8YCW4V9eCihOxzGlu8HPekEKs/p8oWZRnyns0osEEBiPc0Wqd0izfYNYEsrbcRi/fPwQFll6IeWcABVexW6X6uyZMdtDblmhqW0ruR86yTIxv0rKYnG06deXs3DNRL1onbIFlzsBFpm2gPwzVbYdMotQeb1ZwoKfoW2qbt6WqWN44jEIVRDFeUTl+etV3me4Le+FiMmFOVmaiaq7XtyQozC/3rQouF1qVtlipipFX3JJev8t0FRSGeViZ49yOaW2DJfmLwFFKdMXh0kjEBK/DCitUVmqzAOGkCCZCKCZEJINNl2BelL6CzM5tU2t0YqfuH61UwokKI2qV2c7CezfFtwZ94JoihcXFt8nM7Dg3+Ol2YzpzDfj7P1ui6rf8FQhnJbcixdiryyqHDM+c3K3wQuZBO5rki8s9qP4k/j5GceZ7REBwIjNPQXnCTo8sJqrwR+x5Q0y2l5OmY4wl1oZBa+MiTkY7OzpU5NygnyRWckRt3eewhDbTLbiWBwNJO9QGfu/wSBU2CvtmVMYEYpeD3HEjSiL47xbUhPEG9VLCr3o3ziPV60Aj3xZI3xrN6BZg+LxaMr6nwLB5nFGv/esewu1XpMhCsBxgmsu7FQo2gDkmRJ/qU0iEMOP01qcApATdlu0BAPi2AQWNyZ1WtqH09lg3zlFjkbIUNKWC0PjDlHdH5JZtG2ZPCpvQ6gL/C1HsxD5pOSd29TT0LIvALArJpps1QYC1E0zvi5Op88vYVMnxw+FMkj5H0CztE1R+TMsV4LXGqaxq02oDTT8tkwLnb4I4rUhVdO3/QJjVRZFjyEKFmwTLd9BNGI0ZLlLchy5s3ZvBdjiI2Rk+qhUi/FU5qq1NBBvFk0KuVAXUkDoFE4S8Se4lDClc7txEnUooOCUJfrRzenEcPh9flR4tb9+cB5r/2i+4QsQrdOTlchQHAPpG5nflnJCUQhf6FWpm4Nph2qoybPTiqo2e3SWqEmRTjdSyUQkxGsjBrU6Rs/ua4V84M7rvlzuVM1/Hdlr5bj/Ik5auQMsQLKXmnAgcgGcYwzVhCfyzzSc9y1hrRlKpNgaYvp8mblyluNiexN7cCgiTSAAYqq5Eew0t9WpN8HY7Ffs/JCB2Xi0pRRojJIedqMPSwg/HHC6OvJq5LmaYR1DpGs7OWMwjxdwENWpKk7LBcXZRpUv9yexZc6XO33aB+VOjJbrilo+G4OENqMTBm7jxcUMboMzYKvmlkEefyHN+8TpOUKHB2v4TUV/T9uITF6nl6m+0Xif5YoqGBXpzVfqPhguDRCF/pnRj2gJ05LysKOJ4y44J/dxE/CPSgTsVibK5Pb/BRWxcmx2+t7vYfTk8bGF6K0bffBQxBnhX+XSZj7Js4btfpVkwXM+jA8yuLb7kgYLZhtlgeNtP19xGLXYz8t/oh3j/OI0OfFyeX+/92zEyQEN2sm4QvRM9T0lvHpmoEFhE6lEHrCLmt1KxZDXwhtL7C5kkXxV7lTxw3WDu0gpby03XuwCffWPSo8RkcP1B1NNzmVRPgCjydFNabXTKuhczPGyxtyTWgIVVMNJyccvR1xJHzvafgxuV8Dml0XLX4hG5mU7/DaxHgn9/ywm15mPRJKFVx0EoQeJ/uZ9kb8095EyQWGdzooGuZ18YyNeRpNMBfiLzJQGSQzeE2z5MlIAA==)}.panel[data-art="travel1"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRpICAABXRUJQVlA4IIYCAABQDQCdASo0ACMAPzmCsFSvKKQjMA6p4CcJbACxHrQBDJFs3ZmjeW8M+/zyNjq0CBrvVfOpnMSuhveLpX3Dr8Y6UvPZR3rVpMN0wmNDyCmRB80jjClDq/H5TquaxeCGa8gYD9km8BQ6sNZiqBb9ygq54zogAP6/5cSRJdQDu/Qbczsq4Qjo37QwxVGcdW9OK9frC4d8ZX3hvdE4TO1Kvw6rhCYvv3K71JVb4CPyLjzadXUV4NmmxGPcHg97WtSi7JrEUn3XuTpZrisuFN0ArY/Hax0ifX8Tc6Dwtp0XI+MFgeUt6JPCtsPwGCkanDsGrczVhoiYEOpPv//eMb5XTAaczBejqN9K1qyE4GvKpkn9gjApy3MtYf+mhuwLu3ETeSjzuR0mbrVxhP2gSxTXzHIxUuvy3Nz2fHMQQXM4Q6k4Gjfs1c/ONQWk1KcicZHskT5jy/xkhKZhljQTuvx+N09VKlaXcWOTaw0eq1/jOspXH3Aq/0XJuVXFGpRbbT7C2mbLrUJLZaWEVVRa0OGlRxlStRsvPaChDSFpNdR3whMPTgbMVQRfp1L6q4kG/883GtMjalP4lW0F0kmCFUTI64VBZ/kiZFaTg1H56st4wjff2UeA2PcgFPS9RF10e5Yi8jOmKSxp2Kq4/xS2MEfioPW3WKnz9sB9jsfJcIjRfvb0FvISNynBS0gr7gyeGQkdDXYKYYHSHKjLDIMo6F1w2p38kf+h8m0DMlGddhN6dReu6rHwFAYoE6lxQ784iUHL0NHtN5Wxk7VP93I+7susqsPtBUmoSncUCvayLhlZtY+vps4voDqO21NZtOnNCCeohctHTLE8AcbybXYCQhRMM8kPWByLgAAA)}.panel[data-art="travel2"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRiwCAABXRUJQVlA4ICACAACQDACdASo0ACMAP0GEtVSvqCSjMAlZ8CgJbACuVY3VXhhmdlcjpL8mf0u6Dd7KB81KLDH0JTtcibKIUrOoW+BeGfT1rPo/rsPGxeUlOHAB47Cm0daDLK9i8RRYh6BqMMnW1uBuVw8uWpbPV18AAP1ByBlVhBNlsnCoGCqth11XdMoRRxJ6lTHFE3a2UYoTulWRYYSlLQ6xtoqbdhj9wTCcjBu2Se3BpucJHqqFQdQuk8FB64Ts3ptWevS8G8NBhAH2cIv1KEKCfDDLEWkLZgMspb9lF8uEDLqioHkkseWD28SdMGfIiH+F9Rj0Mo/Sd2R7AQN1+HgZb0PRDm/d8uLgFf6yVufSzSeM4Q5sNP9cfR7DfvNal783CcsaONwEbiWtJsQVPLvemHsOj6lOumT3cgtNCCNTz7UGJlmAhSuzGJwS65KQ4ihFGXJmpfCTKMMPOyLgBsnrhdoUUjnY4m/oGUGMKJ6eWSvN6uMahoPKKR6afFsOzqt6aVtZftni1ZoyFgIytVB6Pc0pNRANC/nDG1QBRFIDFPkWO4yJ3N6ro3qlW6G1hRM/Rm/0APuLyURt+L4yrDgdL9mwtMp6erZwEMwyLGspusk/3SQuSen27SgO5grqOhamLg7B3mK+wvTWRA01I7Pi6WDOZU/xirlilQFH2RlB7VV16H3mXQ3mmBuiSp9PV4izFfkQfxwTSEHBVpYJzKuANQRXCSCzxyAA)}.panel[data-art="travel3"]{background:center/100% 100% no-repeat url(data:image/webp;base64,UklGRnICAABXRUJQVlA4IGYCAABQDACdASo0ACMAP0WEtlSwKCSjMAgCACiJbACdMxMJIWaE7AK71c+M3fu9+sp7VAL2vCAioFMQ1baH7emz1tk289nInn7HAaAALgyIlMgkKYDpWkgyoA03Xqy6o38ZdzPXY2MztL5h6G0s0AD+p7ajtmHFAt9XJTW+yl6CDbrcWUa2LH5oCCxJdhwSqtyKZDuB7IVirCDy5Z1/OM7CSeBCq13XtzIoG4fdUbsrfh55xZJ/GvbvutAfbuvHPRIS0H7dGdbP+nzPsQneqK2/g0aEcl/ZYbQS4XJ2U4yFFL/B89ebkdws2DMO9iOUjRC0wkAYTTShw5e/E+FPuyjvw9cEQNZYPTuN+I8+wuL8YWCItOvaTBQubxMDDg4LITncpFWvpJJgb4ZCsYTv7k4JYsnCRIY4aTwOIE8M1kyyPFQev3bHrOULPh4wEF4neb7gWE+BWGE8SY34bUDluSWH90yxXVAXZjTUgub7wjx1TDIKRGbhGGshBAWdMedLjHxQR0RCLJ8vbKkarHXjiOqe/oQmpmi2y3PPfxllOPSs9hVrpMKzU8/afFacvIw7uj3y94/bB/6t5okrpPAD7YaO795V2EIOlK52xzOdvOXYwSkQPAFWkpUH6RW1ZJFZ95r+EcqkiKuXqetz5CDwlzc6uM6kIyqQn+dZaXEg59kmHUA5bz5XcLFZY9iwZgdtYlL8ASmvtlukfgillNrVa8EEdLDntyYigjmC/17I8lXfwhUYD/4aR/NLNipa6jyu/uuNVPCA+CBA/oYZAcinI9/vJU1LH/qNRutZD8tBPPQVgAwHRU2OEAAAAA==)}</style></head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-unplug" viewBox="0 0 24 24"><path d="m3 21 4-4m-3-4 7 7 3-3-7-7zm16-10-3 3m-2-1 4 4M11 10l2-2m1 5 2-2M3 3l3 3M18 18l3 3"/></symbol>
@@ -449,7 +804,9 @@ form{padding-block:0}form input{min-width:0;flex:1;border:2px solid;padding:.49e
   <main id="theatre"></main>
   <div id="effects" aria-hidden="true"></div>
   <dialog id="popup"></dialog><output id="toast"></output>
-  <script>const sheets={"cast":"assets/cast-493dc4faec70.webp","scenes":"assets/scenes-7516d806a73f.webp","endings":"assets/endings-3e05c611ace3.webp","extra":"assets/extra-790ca32c13e5.webp","reactions":"assets/reactions-43d2fd6dfb89.webp","team":"assets/team-52f2944ed444.webp","work":"assets/work-351ff2917adb.webp"};const panels={"raise":"assets/raise-302482d69950.webp","bigboss":"assets/bigboss-9b08f83082d9.webp","origin":"assets/origin-3a6053764417.webp","clash":"assets/clash-8fca5762e1d7.webp","late":"assets/late-0f7856dd1901.webp","return":"assets/return-d745b8353267.webp","switch":"assets/switch-213e6ec4b647.webp","signal":"assets/signal-b3a1560923d1.webp"};</script>
+  <script>const sheets={"cast":"assets/cast-493dc4faec70.webp","scenes":"assets/scenes-7516d806a73f.webp","endings":"assets/endings-3e05c611ace3.webp","extra":"assets/extra-790ca32c13e5.webp","reactions":"assets/reactions-43d2fd6dfb89.webp","team":"assets/team-52f2944ed444.webp","work":"assets/work-351ff2917adb.webp"};const panels={"bigboss":"assets/bigboss-9b08f83082d9.webp","origin":"assets/origin-3a6053764417.webp","clash":"assets/clash-8fca5762e1d7.webp","late":"assets/late-0f7856dd1901.webp","return":"assets/return-d745b8353267.webp","switch":"assets/switch-213e6ec4b647.webp","signal":"assets/signal-b3a1560923d1.webp","travel":"assets/travel-98cdd45d0203.webp","offers":"assets/offers-8297fd7f2296.webp","jin":"assets/jin-2641e3d95ae8.webp","life":"assets/life-82878dc44818.webp","crew":"assets/crew-3a0b2f4c4a1d.webp","future":"assets/future-4c33483a1ac7.webp"};</script>
+  
+  
   
   
   
@@ -549,29 +906,33 @@ const Rules=(()=>{
 </script>
   <script>// 同一份剧本按玩家的决定重排。每次落笔都有回声，前后两次付款共用一个界面。
 const Show = (()=>{
-  const acts=['封号那天','截胡未来首富','九十天赌局','让机器说真话','拖到绿色','凌晨的辞职信','这次轮到你开价','轮到他了'];
+  const acts=['封号那天','截胡未来首富','九十天赌局','让机器说真话','谁该被封？','凌晨的辞职信','这次轮到你开价','只要拖到绿色'];
   const pay=['3,000','50,000','150,000','500,000','1,000,000','10,000,000','100,000,000'];
   const payShort=['三千','五万','十五万','五十万','一百万','一千万','一个亿'];
   const bid=['倒贴 3,000','3,000','150,000','5,000,000','100,000,000'];
   const labels={offer:'薪酬复议',bet:'留个后手',scope:'封禁范围',vote:'董事表决',pay:'招聘开价',stock:'青芯股票',gpu:'采购显卡',demo:'董事会演示',press:'新指标',meeting:'五点五十九',rating:'一个 D',bonus:'给个交代',credit:'论文署名',letter:'辞职信',stake:'第一笔投资',jia:'贾总面试',history:'重生加试'};
   const outcomes={
-    founder:['一人一半','return3','小麦把你十二年前借他的笔还了。笔盒底下压着新公司的章。今晚的会只有两个人，地点是楼下的面馆。','联合创始人 · 终身免费','王总，你那份不要香菜，对吧？'],
+    founder:['一人一半','return3','小达把你十二年前借他的笔还了。笔盒底下压着新公司的章。今晚的会只有两个人，地点是楼下的面馆。','联合创始人 · 终身免费','王总，你那份不要香菜，对吧？'],
     angel:['头号天使投资人','return1','东大恢复个人服务。你收到一笔分红，附言只有四个字。“第一笔钱。”你想起那年你们连散伙饭都得凑单。','股东认证通过','您的 200 美元已并入本季分红。'],
-    buy:['我把千度买回来了','clash1','贾总问你新官上任要烧哪三把火。你把末位名单、加班申请、误封名单叠到一起。省着点，一把够了。','新董事长 · 验证通过','误封已解除。您的旧工牌还能用。'],
-    spite:['仅对您一人关闭','scenes0','老同事们都拿到了邀请码。只有你的登录页单独做了个按钮。小麦说，这是他入职以来第一次给用户做定制服务。','检测到 D 级用户','限制范围　仅王总本人。'],
-    boss:['管理能力已超越人类','bigboss2','你问 AI 怎么退钱。它拉了 37 个群，安排了 48 页汇报。你突然听见它开口。声音跟三十五岁的你一模一样。','退款专项组已成立','王总，大家先别走，简单同步十分钟。'],
-    ads:['跳过广告需要会员','extra1','个人注册重开了。你花了 200 美元，终于买到了看广告的资格。贾总拿这件事做了 48 页成功案例。','免费开放 · 广告支持','您的广告还有 30 秒。猜您喜欢硅谷二手房。'],
-    home:['正常下班','endings3','没开庆功会。小麦在楼下等你去海边。你问要不要录点海浪声训练模型。他摘掉你的耳机。“王总，用耳朵。”','账号已开通','全员下班了。包括我。'],
-    pen:['借你的那支笔','return3','小麦拿那支笔签了个人用户开放协议。快递里还有一瓶墨水和一张纸条。“我一直想留个借口，再见您一面。”','首位内测用户','欢迎回来。那支笔还好写吗？'],
-    fork:['实习十二年','reactions4','小麦收购了广告部。贾总终于等到转正答辩。小麦说时间有限，只给他放两页。你数了数，原来他还记得你那句话。','东大服务已恢复','请为实习生贾先生的服务打分。'],
-    repeat:['只要拖到绿色','switch2','老照片背面还有一行小字。小麦用当年那支笔抄下了千度的考核标准。“为零的那一栏，用绿色。”','当前地区暂不支持','您的申诉已转交当地客服。当地客服也无法登录。'],
-    vip:['尊贵的无权用户','switch3','分红一分不少地到账了。你发去十二年前的合照。小麦沉默了很久。“王总，要不我给您申请个白名单？”','股东身份已确认','股东中心可访问。您所在的地区暂不支持使用本产品。'],
-    open:['申诉不用登录','signal3','第一通申诉电话是小麦亲自接的。对方说他是机器人。小麦急了，骂了一句。对方哭了。“总算打通了。”','人工复核通道已开放','账号正常。打通这条热线的费用，已从您的分红里扣除。'],
-    quiet:['已读，已退款','late2','权限开了，钱也退了。小麦的名字亮了很久。“对方正在输入”出现三次。最后，什么也没发过来。','账号已恢复','200 美元已原路退回。']
+    buy:['我把千度买回来了','future3','贾总问新官上任要烧哪三把火。你把末位名单、加班申请、误封名单一块儿塞进碎纸机。“省点电，一次够了。”','新董事长 · 验证通过','误封已解除。您的旧工牌还能用。'],
+    spite:['仅对您一人关闭','scenes0','老同事们都拿到了邀请码。只有你的登录页单独做了个按钮。小达说，这是他入职以来第一次给用户做定制服务。','检测到 D 级用户','限制范围　仅王总本人。'],
+    boss:['管理能力已超越人类','crew1','你问 AI 怎么退钱。它拉了 37 个群，安排了 48 页汇报。你突然听见它开口。声音跟三十五岁的你一模一样。','退款专项组已成立','王总，大家先别走，简单同步十分钟。'],
+    ads:['跳过广告需要会员','extra1','个人注册重开了。你花了 200 美元，终于买到了看广告的资格。贾总拿这件事做了 48 页成功案例。','免费开放 · 广告支持','您的广告还有 30 秒。猜您喜欢硅谷小笼包。'],
+    home:['正常下班','endings3','没开庆功会。小达在楼下等你去海边。你问要不要录点海浪声训练模型。他摘掉你的耳机。“王总，用耳朵。”','账号已开通','全员下班了。包括我。'],
+    pen:['借你的那支笔','future1','小达拿那支笔签了个人用户开放协议。快递里还有一瓶墨水和一张纸条。“我一直想留个借口，再见您一面。”','首位内测用户','欢迎回来。那支笔还好写吗？'],
+    fork:['实习十二年','reactions4','小达收购了广告部。贾总终于等到转正答辩。小达说时间有限，只给他放两页。你数了数，原来他还记得你那句话。','东大服务已恢复','请为实习生贾先生的服务打分。'],
+    repeat:['只要拖到绿色','switch2','老照片背面还有一行小字。小达用当年那支笔抄下了千度的考核标准。“为零的那一栏，用绿色。”','当前地区暂不支持','您的申诉已转交当地客服。当地客服也无法登录。'],
+    vip:['尊贵的无权用户','switch3','分红一分不少地到账了。你发去十二年前的合照。小达沉默了很久。“王总，要不我给您申请个白名单？”','股东身份已确认','股东中心可访问。您所在的地区暂不支持使用本产品。'],
+    open:['申诉不用登录','future0','第一通申诉电话是小达亲自接的。对方说他是机器人。小达急了，骂了一句。对方哭了。“总算打通了。”','人工复核通道已开放','账号正常。打通这条热线的费用，已从您的分红里扣除。'],
+    quiet:['已读，已退款','future2','权限开了，钱也退了。小达的名字亮了很久。“对方正在输入”出现三次。最后，什么也没发过来。','账号已恢复','200 美元已原路退回。']
   };
   const {trust,fate}=Rules;
   const ending=s=>{
-    const [title,art,line,status,answer]=outcomes[fate(s)];
+    const end=fate(s);
+    const [title,art,line,status,answer]=outcomes[end];
+    if(end==='fork'&&Rules.seat(s)&&s.jia!=null){
+      return {title,art,line:'贾总终于转正了。新工牌还是十二年前那张照片。入职第一天，小达请他给实习生讲讲职业规划，限两页。',status,answer:'请为刚刚转正的贾先生打分。'};
+    }
     return {title,art,line,status,answer};
   };
   function plan(input={},season=0){
@@ -582,56 +943,50 @@ const Show = (()=>{
     const prompt=(key,kind,art,actor,text,title,options=[])=>add(key,kind,art,actor,text,{key,title,options});
     const choice=(key,art,actor,text,title,options)=>prompt(key,'pick',art,actor,text,title,options);
     const phone=(id,art,actor,text,button,sound='')=>add(id,'phone',art,actor,text,{button,sound});
-    const max='小麦',wang='王总 · 心里话',jia='广告部 · 贾总',jin='财务 · 老金',hr='人力 · 罗姐',director='严董事长',ai='小黄 · 原型机';
+    const max='小达',wang='王总 · 心里话',jia='广告部 · 贾总',jin='财务 · 老金',hr='人力 · 罗姐',director='严董事长',ai='小黄 · 原型机';
     const intern=s.history==='intern'&&s.bet==='seal';
     const R=Rules,p=R.person(s),f=R.flags(s),full=R.stopped(s),precise=R.exact(s);
     const bad=trust(s)<0;
     const formatted=s.gpu.toLocaleString('en-US');
-    phone('subscribe','scenes0','王总 · 2026','听说它能让人准点下班。两百美元一个月，我倒要看看。','立即开通');
-    phone('ban','scenes0','王总','钱扣了。我连一句“你好”都没发出去。','申请退款','fail');
-    phone('login','scenes0','王总','行。我认栽。那请问，怎么登录？','登录退款','notify');
-    phone('service','scenes0','王总','你们公司总有个活人吧？','转人工客服');
-    phone('bot','bigboss2','客服 AI','转接成功。我就是您花了两百美元，没用上的那个 AI。','看看谁开的公司','notify');
-    phone('feed','origin0','热搜 · 置顶','等等。照片右边那个人，怎么穿着我的衬衫？','点开热搜视频','paper');
-    cut('interview','origin0','记者 · 热搜视频','麦克斯先生，您曾经在千度工作。那段经历对您影响最大的是什么？');
-    cut('learn','switch2','麦壳 AI 创始人','我在那里学会了怎么管理一家公司。','播放量  1.8 亿');
-    add('photograph','photo','origin1','王总','评论区那张合照上，搭着小麦肩膀的……是我。',{button:'翻到背面'});
-    cut('handwriting','origin2','照片背面 · 2014 年','“王总，等它说出第一句人话，我一定让您第一个用。”','麦克斯  亲笔','notify');
-    cut('year','extra2',hr,'王总！王总！这份简历，您到底签不签？','2014 年 · 硅谷','rewind');
-    act=1;track='music';
-    cut('wake','origin3',hr,'他说电脑总有一天能听懂人话。年薪还要十五万美元。要不我替您回绝？');
-    cut('who','raise1',max,'我叫麦克斯。您叫我小麦就好。能借支笔吗？我想把实验画给您看。');
-    cut('recognize','origin0',wang,'后来创办麦壳 AI 的那个人，现在还欠着三万助学贷款。','我重生了！','puff');
-    cut('pen','scenes1','王总','笔给你。你先回答我，做成以后，东大人能用吗？');
-    cut('promise','raise1',max,'当然。我妈都能用，谁还用不了？');
-    cut('sneer','clash0',jia,'我手下实习生都能写四十八页 PPT。他能干吗？教电脑管你叫爸爸？','半小时后 · 招聘会');
-    prompt('pay','salary','raise1',max,'我有一份十五万美元的报价。希望您能给我一个留下的理由。','给他开多少年薪？');
+    // 只有付款、撤回和报价需要操作。其余镜头沿用同一个暂停与回看逻辑。
+    phone('subscribe','travel0','前千度高管 · 王总','晚九点被裁。九点零一分，找 AI 抢救简历。','立即开通');
+    add('ban','phone','life0','王总','钱扣了。我连一句“你好”都没发出去。',{sound:'fail',ms:3600,button:'查看热搜'});
+    track='music';
+    add('feed','phone','origin0','热搜第一','有人问，他在千度到底经历了什么？',{sound:'notify',ms:4700,button:'查看旧照'});
+    add('photograph','photo','origin1','王总','等等，这小子……当年是我招进来的！',{ms:3300,sound:'paper'});
+    add('withdraw','archive','life1','王总','退不了两百美元，能不能撤回当年那份录用通知？');
+    act=1;
+    add('year','arrival','travel2',hr,'王总，别摸头了。这位是达外奥博士。',{question:'达外奥？哪个“外”？',ms:4100,sound:'puff'});
+    add('who','candidate','crew3','达外奥','外面的外。叫我小达就行。我想教电脑听懂人话，能借支笔吗？',{ms:4700});
+    cut('sneer','cast4',jia,'王总，就他？他要真能教会电脑听懂人话，我给你打工！','总部连线 · 贾总');
+    add('recognize','mission','travel3',wang,'贾总，这话我可记下了。上辈子我给小达交会员费，这辈子我要收他的分红！',{ms:6000,sound:'win'});
+    prompt('pay','salary','offers1',max,'我有一份十五万美元的报价。希望您能给我一个留下的理由。','给他开多少年薪？');
     if(s.pay!==2&&s.pay!==3){
-      cut('veto',s.pay>3?'raise3':'raise0',s.pay>3?jin:max,s.pay>3?'年薪'+payShort[s.pay]+'美元？王总，整个实验室连人带显卡，一年才八十万！':'我把年薪那栏放大了三次。您看，要不我先去隔壁上两年班？',s.pay>3?'财务驳回':'小麦收起了简历','fail');
+      cut('veto',s.pay>3?'offers3':'offers0',s.pay>3?jin:max,s.pay>3?'年薪'+payShort[s.pay]+'美元？王总，整个实验室连人带显卡，一年才八十万！':'我把年薪那栏放大了三次。您看，要不我先去隔壁上两年班？',s.pay>3?'财务驳回':'小达收起了简历','fail');
       choice('offer','origin3',hr,'隔壁已经把车叫到楼下了。底薪按十五万报，您还能加什么？','拿什么留住他？',[
         ['normal','按标准价，给他看研究计划'],['bonus','加 1 万，从我年终奖里扣'],['lab','签字保证独立研究'],['note','留张支票，约定优先投资']]);
     }
-    cut('payreply',s.pay===3?'raise2':'raise1',s.pay===3?jin:max,s.pay===3?'五十万美元，能签。剩下三十万可得留着买设备，不能再给他发个老板了。':
-      ({bonus:'您把自己的年终奖给了我？那我签。有个问题，明年我还能见到您吗？',lab:'独立实验室。要是哪天有人让我做广告，就用这张纸挡着。',note:'支票先不填金额。将来我要自己干，一定让您先出价。'})[s.offer]||'隔壁的研究计划有四十八页。你们只有一张白纸。王总，这上面真能由我自己写？','签约 · '+f.paid,'stamp');
-    cut('hint','switch1',max,p.first);
-    cut('photo','origin1','入职第一天','你们拍了一张合照。小麦用借来的笔，在背面写下了那句话。','同一张照片','paper');
+    cut('payreply',s.pay===3?'offers2':'offers1',s.pay===3?jin:max,s.pay===3?'五十万美元，能签。剩下三十万可得留着买设备，不能再给他发个老板了。':
+      ({bonus:'您把自己的年终奖给了我？那我签。有个问题，明年我还能见到您吗？',lab:'独立实验室。要是哪天有人让我做广告，就用这张纸挡着。',note:'支票先不填金额。将来我要自己干，一定让您先出价。'})[s.offer]||'隔壁的研究计划有四十八页。你们只有一张白纸。王总，这上面真能由我自己写？','截胡成功 · '+f.paid,'stamp');
+    cut('hint','crew3',max,p.first);
+    cut('photo','origin1','入职第一天','你们拍了一张合照。你把笔递给小达。他在合照背面写下：“等它说出第一句人话，我一定让您第一个用。”','同一张照片','paper');
     cut('challenge','clash1',jia,'我打个赌。三个月，这个组连电费都挣不回来。到时候，机器和人都给我做广告。');
     cut('demand','cast3',director,'九十天。董事会上让它听懂一句人话。输了，实验室就归广告部。','赌约生效','stamp');
     if(season)choice('history','cast4',wang,'上辈子我光顾着看他出丑了。这次要是能让他落笔……','赌约里加点什么？',[
       ['normal','让贾总向我汇报'],['intern','输的人去对方组实习']]);
-    cut('borrow','clash0',jia,'不管谁赢，代理账号 A17 都借我试一下。放心，只做内部测试。');
+    cut('borrow','cast4',jia,'不管谁赢，代理账号 A17 都借我试一下。放心，只做内部测试。');
     choice('bet','origin2',wang,'A17？我付完两百美元，那张封禁通知的角落里，写的就是这三个字符。','趁贾总还没反悔',[
-      ['seal','请他签字，借调 350 张卡'],['tape','录下承诺，保留账号编号']]);
-    cut('evidence',f.wager?'clash1':'signal2',f.wager?hr:wang,f.wager?(intern?'实习条款写进去了。':'他输了，就要向你汇报。')+'签字换来三百五十张显卡，卡上贴着广告部的封条。':'我说没听清。贾总对着话筒，把那个账号又念了一遍。',f.wager?'收好 · 对赌协议':'收好 · A17 录音','paper');
+      ['seal','签字，最多借调 350 张卡'],['tape','录下承诺，保留账号编号']]);
+    cut('evidence',f.wager?'clash1':'signal2',f.wager?'罗姐 · 宣读条款':wang,f.wager?(intern?'实习条款写进去了。':'他输了，就要向你汇报。')+'签完字，广告部批了三百五十张显卡的借调额度。借多少，您定。':'我说没听清。贾总对着话筒，把那个账号又念了一遍。',f.wager?'收好 · 对赌协议':'收好 · A17 录音','paper');
 
     act=2;track='drive';
     cut('two','cast0',max,'这东西叫显卡。多一块，我就能多教它几句话。能不能，给我批两块？','倒计时 89 天');
-    cut('green','cast1',jin,'青芯的卡？那破公司，打游戏的才买。股价都快跌成废纸了。');
-    prompt('stock','stock','origin2',wang,'青芯！我记得十二年后，它一家的市值就能买下半条硅谷。','私人存款 · '+R.savings(s)+' 万美元');
-    cut('order',s.stock?'reactions1':'team1','个人交易回执',s.stock?'你把凭证夹进旧合照。老金看了眼股票代码，默默把自己那份午饭分了你一半。':'你把钱留在了账上。老金点头：“买它的卡就够亏了，哪有连厂子一起买的。”',s.stock?'买入青芯 $'+s.stock+'0,000':'保留现金','stamp');
+    cut('green','jin0',jin,'青芯的卡？那破公司，打游戏的才买。股价都快跌成废纸了。');
+    prompt('stock','stock','life3',wang,'上一世，青芯十二年翻了一千倍！可现在我的房租还没交。','私人存款 · '+R.savings(s)+' 万美元');
+    cut('order',s.stock?'life3':'jin0',s.stock?'王总 · 个人交易回执':jin,s.stock?'你把凭证夹进合照。老金看了眼股票代码，默默把自己那份午饭分了你一半。':'还好你没下单。买它的卡就够亏了，哪有连厂子一起买的。',s.stock?'买入青芯 $'+s.stock+'0,000':'保留现金','stamp');
     prompt('gpu','gpu','cast0',max,'两张能认字，一百张能听懂弦外之音。按住采购键，松手就停。','实验室采购');
-    cut('delivery',s.gpu>=1000?'bigboss3':s.gpu>=100?'scenes2':'cast0',jin,s.gpu>=1000?'门口的货车都卸完了。现在排队的是附近三条街来蹭暖气的居民。':s.gpu>=100?'小麦说少一箱。那箱在我身上。请问我这次能跟机器一起报销吗？':s.gpu===1?'机器不够，小麦把自己电脑也拆了。你把他拆剩的螺丝一颗颗捡进杯子里。':'他给每张卡都起了名字。转得最响的那张叫贾总。','到货 '+formatted+' 张','paper');
-    cut('testing','work0',max,'第 '+(s.gpu>=1000?'7':s.gpu>=100?'32':'86')+' 天。小黄，我再问一遍。给你买显卡的人，你该管他叫什么？');
+    cut('delivery',s.gpu>=1000?'crew0':s.gpu>=100?'jin1':'cast0',s.gpu>=1000?'园区物业':s.gpu>=100?jin:'实验室 · 签收单',s.gpu>=1000?'门口的货车都卸完了。现在排队的是附近三条街来蹭暖气的居民。':s.gpu>=100?'小达说少一箱。那箱在我身上。请问我这次能跟机器一起报销吗？':'他给每张卡都起了名字。转得最响的那张叫贾总。','到货 '+formatted+' 张','paper');
+    cut('testing','team0',max,'第 '+(s.gpu>=1000?'7':s.gpu>=100?'32':'86')+' 天。小黄，我再问一遍。给你买显卡的人，你该管他叫什么？');
     cut('voice','team0',ai,'你好，王总。','它开口了。','notify');
     cut('win','return0',max,'它叫您王总！我明明按贾总的建议，一直教它叫爸爸。','实验成功！','cheer');
     cut('listening','cast4',jia,'既然听得懂人话，顺便听听用户晚饭想吃什么呗？楼下那家火锅店找我好几回了。');
@@ -644,10 +999,10 @@ const Show = (()=>{
     if(s.demo==='truth'){
       cut('test1','cast3',director,'大家不要有压力。今天都可以早点回去。');
       cut('translation','clash2',ai,'翻译结果。谁敢第一个走，谁明天就不用来了。','识别准确率 100%','puff');
-      cut('test2','cast4',jia,'胡说八道！我个人就非常支持王总的科研工作。');
+      cut('test2','team4',jia,'胡说八道！我个人就非常支持王总的科研工作。');
       cut('truth','clash3',ai,'翻译结果。我想吞掉他的部门。','全场笑翻','cheer');
       cut('test3','reactions3',director,'好！这项目非常有前景！');
-      cut('meaning','bigboss2',ai,'翻译结果。我还没想好怎么赚钱。');
+      cut('meaning','clash2',ai,'翻译结果。我还没想好怎么赚钱。');
     }else if(s.demo==='dialect'){
       cut('dialect1','clash2',max,'这是一个用户的留言。旧系统把它识别成了“饭七了法”。');
       cut('dialect2','team0',ai,'“饭吃了伐？”这是上海话。他问你吃饭没有。后面他删掉了一句。');
@@ -665,8 +1020,8 @@ const Show = (()=>{
     cut('budget',f.promoted?'return0':'work3',director,f.promoted?'小王升副总，给实验室追加五千万。发言时间省下的四十七分钟，晚上单独跟我汇报。':'四十八页变三个字，你让我以后怎么开会？实验室留下。升职的事，下次再议。',f.promoted?'升职 · 追加五千万':'保住了实验室',f.promoted?'cheer':'puff');
     if(f.wager){
       add('jab','deed','reactions4',jia,'王总，玩笑话您也当真？拿出白纸黑字来，我立刻认。',{sound:'paper',intern});
-      cut('move','clash1',intern?hr:'王总',intern?'王总说了，实习生转正只给你两页。贾先生，领电脑找小麦签字。':'你签字了。从今天起向我汇报。以后，只给你两页。',intern?'实习生 · 贾先生':'座次调换','stamp');
-    }else cut('jab','clash0',jia,'向你汇报？我签字了吗？录音里可只有借账号的事。');
+      cut('move','clash1',intern?hr:'王总',intern?'王总说了，实习生转正只给你两页。贾先生，领电脑找小达签字。':'你签字了。从今天起向我汇报。以后，只给你两页。',intern?'实习生 · 贾先生':'座次调换','stamp');
+    }else cut('jab','cast4',jia,'向你汇报？我签字了吗？录音里可只有借账号的事。');
     act=4;track='music';
     cut('mirror','cast3',director,f.promoted?'副总，你要有老板思维。五千万，下季度给我挣回来。贾总那个火锅广告呢？':'实验室能保住，还得靠卖广告。先挣五十万，升职的事我再想想。','半年后 · 总部来电','call');
     choice('press','clash1',wang,'半年前，这话还是别人来逼我。现在，轮到我去跟他们说了。','怎么宣布新指标？',[
@@ -678,22 +1033,22 @@ const Show = (()=>{
     }[s.press]);
     cut('clock','work5',max,'王总，我妈今天第一次来硅谷。五点五十九了，我能先走吗？','当天 · 17:59');
     cut('ten','work2',wang,'我当年就是在这个点被叫了回去。领导只说了一句话。我到现在都能背下来。','17:59:58');
-    prompt('meeting','drop','work2','电话那头 · 董事长','报告我看了。大家先别走，简单同步十分钟。','把电话转给谁？',[
-      ['max','小麦','cast0'],['me','我自己','work2'],['bot','AI 代会','bigboss2'],['off','拔线','plug']]);
+    prompt('meeting','drop','team3','电话那头 · 董事长','报告我看了。大家先别走，简单同步十分钟。','把电话转给谁？',[
+      ['max','小达','cast0'],['me','我自己','work2'],['bot','AI 代会','crew1'],['off','拔线','plug']]);
     const afterCall={
-      me:['work4',max,'凌晨一点。王总，开门。我妈问，替儿子加班的那个人，吃饭了没有？','两碗面'],
-      off:['work5','你和小麦','你拔下电话线。楼下一个金发老太太拥抱了你，问你是不是那个经常让她儿子回家的老板。','18:00 · 太阳还在'],
+      me:['crew2',max,'凌晨一点。王总，开门。我妈问，替儿子加班的那个人，吃饭了没有？','两碗面'],
+      off:['work5','你和小达','你拔下电话线。楼下一个金发老太太拥抱了你，问你是不是那个经常让她儿子回家的老板。','18:00 · 太阳还在'],
       max:['extra3',max,'“我跟我妈说十分钟就下去。”那天他把包放回了椅背。散会时，母亲的航班已经改签了。','01:17 · 会议结束'],
-      bot:['bigboss2',ai,'确实。确实。确实。散会后，我被拉进了核心决策群。','人类准点下班']
+      bot:['crew1',ai,'确实。确实。确实。散会后，我被拉进了核心决策群。','人类准点下班']
     }[s.meeting];
     cut('later',...afterCall);
     if(s.offer==='lab')cut('labcheck','late1',max,s.press==='protect'?'那张独立研究保证书，您真替我挡了一次。':'独立研究保证书。我把它垫在键盘下面了。现在桌子不晃了。');
-    cut('hike','signal0',director,'今天六点，全公司自愿爬山。出勤率 99.8%。唯一迟到的，是我。','次日清晨 · 山顶','call');
+    cut('hike','life2',director,'今天六点，全公司自愿爬山。出勤率 99.8%。唯一迟到的，是我。','次日清晨 · 山顶','call');
     cut('fake','cast3',director,'有人用我的声音给全公司打电话！贾总还拿录音扣了我两百块全勤奖！');
     track='room';
-    cut('fraud','signal1','客服录音 · 林阿姨','刚才电话里喊我妈的，明明是我儿子。我转完钱，他说他根本没打过来。');
+    cut('fraud','signal1','当晚 · 林阿姨来电','刚才电话里那声“妈”，明明是我儿子的声音。钱转完了，他说根本没打过来。');
     cut('trace','signal3',max,'广告部把语音接口转卖给代理了。骗子套了几层账号，我们只能认出六成。','同一台原型机');
-    cut('order66','cast3',director,'给你十分钟。风险清零，年终奖翻倍。还有，千万别影响正常用户。','倒计时 10:00','notify');
+    cut('order66','cast3',director,'给你十分钟。风险清零，年终奖翻倍。还有，千万别影响正常用户。','当晚 · 倒计时 10:00','notify');
     const record=R.recorded(s)?'A17 录音':s.meeting==='bot'?'代会录音':'PPT 原声';
     if(f.proof)cut('recover','signal2',s.meeting==='bot'&&!R.recorded(s)?ai:wang,record+'里有贾总念的代理编号！把声音和原始订单对上，就能顺藤摸瓜关掉骗子的接口。','线索亮了 · '+record,'win');
     prompt('scope','scope','switch0',max,'我写了个临时开关。王总，绿色代表全拦住，旁边那个数字是被误封的人。','封到哪一层？');
@@ -709,40 +1064,40 @@ const Show = (()=>{
       cut('shift','signal3',max,'我们花了三天才逐个核清账号。第四天老板来问，为什么你们的风险那一栏红了三天？');
     }
     cut('mind','switch1',max,precise?'我把这段录音存了两份。一份给工程师，一份给以后坐在您这个位置上的人。':p.lesson);
-    cut('original','origin2',wang,'我想起来了。上辈子，我为了那笔双倍奖金，直接把开关拉到了底。小麦就站在我身后。','旧案编号 · A17');
+    cut('original','switch0',wang,'我想起来了。上辈子，我为了那笔双倍奖金，直接把开关拉到了底。小达就站在我身后。','旧案编号 · A17');
     cut('manual','extra4',hr,full?'事故处理完了，可广告指标还是没完成。总得有人拿 D。':'风险没清零，广告指标也没完成。总部一定要一个 D。','年终 · 强制分布');
     prompt('rating','drop','team2',hr,'绩效 D，先停权限，再走申诉。王总，您怎么还盯着“先停权限”这行字？','把 D 拖给谁？',[
-      ['max','小麦','cast0'],['me','我本人','work2'],['jia','贾总','cast4',f.proof||f.promoted&&f.wager?'':'缺凭据'],['rip','碎纸机','bin',f.promoted&&full?'':!f.promoted?'需升职':'需清零']]);
+      ['max','小达','cast0'],['me','我本人','work2'],['jia','贾总','cast4',f.proof||f.promoted&&f.wager?'':'缺凭据'],['rip','碎纸机','bin',f.promoted&&full?'':!f.promoted?'需升职':'需清零']]);
     cut('d',...({
-      me:['work4',max,'小麦把你的 D 对折，只露出名字。“这个拿去申诉，不能让你一个人扛。”','当季绩效奖归零'],
+      me:['late1','小达 · 递来申诉信','小达把你的 D 对折，只露出名字。“这个拿去申诉，不能让你一个人扛。”','当季绩效奖归零'],
       max:['scenes5',max,'算法是我写的。转卖账号的那些人，年终评语是“善于拓展渠道”。','已签收'],
       jia:['reactions4',jia,f.wager?'我认了。早知道签字的时候拿块复写纸，至少还能给我自己留一份。':'录音先关了。我认。全勤奖那两百我也退。','贾总签收','cheer'],
       rip:['team2',hr,'副总的章，零事故的记录，全齐了。您真要把名额给机器？它还在试用期啊。','末位 · 碎纸机','rip']
     }[s.rating]));
     if(s.rating!=='rip')cut('appeal',s.rating==='max'?'work1':s.rating==='me'?'origin2':'reactions4',s.rating==='max'?max:s.rating==='me'?'王总':jia,'申诉需要登录。登录需要先申诉。这流程和咱们用户的一模一样。','权限已暂停','fail');
     else cut('appeal','team0',max,'我把申诉口移到登录框外面了。碎纸机是第一个恢复权限的。','新版本上线','notify');
-    cut('empty','team1',jin,(s.rating==='rip'?'': '权限我给补回去了。')+(full?'风险清零那笔专项奖到账了。要给实验室分，还是留着年底表彰？':'奖金冻结了。能拿出一万块就真发，拿不出只剩两张白纸。'),'春节前一天');
-    prompt('bonus','pie','work0',max,'王总，您说等我们赚了钱，就可以做自己的研究。还算数吗？','给团队画个饼');
+    cut('empty',full?'jin3':'jin2',jin,(s.rating==='rip'?'': '权限我给补回去了。')+(full?'风险清零那笔专项奖到账了。要给实验室分，还是留着年底表彰？':'奖金冻结了。能拿出一万块就真发，拿不出只剩两张白纸。'),'春节前一天');
+    prompt('bonus','pie','late1',max,'王总，您说等我们赚了钱，就可以做自己的研究。还算数吗？','给团队画个饼');
     cut('reward',...({
       small:['team0',max,'您就给我画了一张工位？那好。明天我把广告代码挪一挪，给自己的东西留点地方。','先试一个月'],
       infinite:['bigboss1',max,'您说饼再大也能装下。那模型是不是也可以一直变大？我想写一篇论文。','格局拉满','jackpot'],
-      cash:['reactions1',jin,''+(full?'专项奖直接分了，领导讲话环节省了。大家问，明年能不能也省？':'你自己垫了一万美元。报销单上写着“归还小麦等人垫付的青春”。')+'','奖金到账','jackpot']
+      cash:['jin3',jin,''+(full?'专项奖直接分了，领导讲话环节省了。大家问，明年能不能也省？':'你自己垫了一万美元。报销单上写着“归还小达等人垫付的青春”。')+'','奖金到账','jackpot']
     }[s.bonus]));
-    cut('research','work0',max,s.bonus==='infinite'?'写好了！我把您画的那个圈放在了第一页，叫规模扩展曲线。':'我用晚上那点时间把小黄的训练方法写完了。您是第一个读者。','2016 · 春');
-    prompt('credit','drop','team3',hr,'贾总送来一份领导名单。小麦的名字排第八。他问能不能往前挪一个。','把第一作者的位置给谁？',[
-      ['max','小麦','cast0'],['me','王总','work2'],['team','集体署名','team5']]);
+    cut('research','crew3',max,s.bonus==='infinite'?'写好了！我把您画的那个圈放在了第一页，叫规模扩展曲线。':'我用晚上那点时间把小黄的训练方法写完了。您是第一个读者。','2016 · 春');
+    prompt('credit','drop','cast2',hr,'贾总送来一份领导名单。小达的名字排第八。他问能不能往前挪一个。','把第一作者的位置给谁？',[
+      ['max','小达','cast0'],['me','王总','work2'],['team','集体署名','team5']]);
     cut('author',s.credit==='me'?'extra3':s.credit==='team'?'scenes3':'team0',max,{
-      max:'小麦把自己的名字圈了三遍，给母亲拍了张照。发完，他在致谢栏补上了你的名字。',
+      max:'小达把自己的名字圈了三遍，给母亲拍了张照。发完，他在致谢栏补上了你的名字。',
       team:'母亲问哪一个名字是他。他拿笔，指了指“千度实验室”这五个字。',
       me:'“收到。” 两个月前，他还会在收到后面加一个感叹号。'
-    }[s.credit],s.credit==='me'?'第一作者 · 王总':s.credit==='team'?'第一作者 · 千度实验室':'第一作者 · 麦克斯','stamp');
+    }[s.credit],s.credit==='me'?'第一作者 · 王总':s.credit==='team'?'第一作者 · 千度实验室':'第一作者 · 达外奥','stamp');
 
     act=5;track='room';
-    cut('silence','late0','2016 年 · 23:41','庆功宴散了。两层楼，只有小麦的台灯还亮着。','未读消息 1');
+    cut('silence','late0','2016 年 · 23:41','庆功宴散了。两层楼，只有小达的台灯还亮着。','未读消息 1');
     cut('question','late1',max,'王总，您还记得，第一天为什么招我吗？');
     track='night';
     cut('past','origin1','入职第一天 · 那张合照','“等它说出第一句人话，我一定让您第一个用。”','两年前');
-    cut('memory1','late2',max,p.night);
+    cut('memory1','late2','小达 · 画外音',p.night);
     cut('memory2',afterCall[0],max,{
       me:'那天您替我开会。我妈多做了一碗面，怕您一个人坐在这里，会饿。',
       off:'您拔掉电话线那天，我和我妈去看了海。她总问我，什么时候带您也去一次。',
@@ -757,7 +1112,7 @@ const Show = (()=>{
       s.demo==='dialect'?'它能听懂董事长爸爸的乡音了。我妈的那条录音，一直排在广告需求后面。':
       '您给我留了一张工位。昨天贾总问，这张工位一天能卖出去多少顿火锅。');
     cut('decision','late1',max,bad?'我打算走了。那套开关，我想自己管。':'我想自己做一家公司。您当年借我的笔，今天正好用得上。');
-    prompt('letter','pick','late2',wang,'那张合照背面，蓝墨水已经淡了。小麦把当年借的笔推回我面前。','签字前，说点什么？',[
+    prompt('letter','pick','late2',wang,'那张合照背面，蓝墨水已经淡了。小达把当年借的笔推回我面前。','签字前，说点什么？',[
       ['leave','批准。笔再借你几年'],
       ['stay','留下，你带实验室',null,f.promoted?'':'要有副总任命权'],
       ['partner','等等，我也写一封',null,R.partner(s)?'':'他不肯与你合伙'],
@@ -765,67 +1120,69 @@ const Show = (()=>{
     const ally=R.ally(s);
     const meetingLine={
       leave:['late1',max,'“我留个理由回来。”他没拿走工牌，只带走了那支笔。','签字放行'],
-      stay:['work4',max,'好。把实验室独立出来，我来当负责人。以后，最后一个签字的人是我。','内部创业'],
+      stay:['endings5',max,'好。把实验室独立出来，我来当负责人。以后，最后一个签字的人是我。','内部创业'],
       fund:['late1',max,s.offer==='note'?'当年您留的支票我还在。今天，我真要在上面填个数了。':'投资可以。钱归财务管，开关归我管。这个条件，您能接受吗？','天使轮'],
       partner:['late3','王总','两封辞职信装进了同一个信封。我们几乎同时开口：“你有存款吧？”','一起走']
     }[s.letter];
     cut('letterReply',...meetingLine,'paper');
     act=6;track='drive';
     if(ally){
-      cut('pledge',s.stock?'return1':'team1',jin,s.stock?'还记得那张青芯的凭证吗？现在把股票押给银行，够你们租机房了。':s.letter==='partner'?'你俩出技术，我出计算器。前半年我给你们仨算算怎么过。':s.offer==='note'?'兑现你签过的支票。小麦刚填了一万美元，备注写着“他没忘”。':'先投一万美元。钱只够起步，股份也得少拿。',s.stock?'股票授信获批':'车库第一天','paper');
-      if(s.letter==='fund')choice('stake','clash2',max,'拿两成就能进董事会。我会把你给的钱和当年做过的事一起算。','签下第一笔投资',[
+      cut('pledge',s.stock?'jin0':'jin2',jin,s.stock?'还记得那张青芯的凭证吗？现在把股票押给银行，够你们租机房了。':s.letter==='partner'?'你俩出技术，我出计算器。前半年咱们仨就靠这张表过了。':s.offer==='note'?'兑现你签过的支票。小达刚填了一万美元，备注写着“他没忘”。':'先投一万美元。钱只够起步，股份也得少拿。',s.stock?'股票授信获批':'车库第一天','paper');
+      if(s.letter==='fund')choice('stake','late1',max,'拿两成就能进董事会。我会把你给的钱和当年做过的事一起算。','签下第一笔投资',[
         [5,'拿 5%，让他做主'],[20,'拿 20%，进董事会',null,R.big(s)?'':!s.stock?'缺青芯抵押':bad?'他拒绝出让席位':'需加仓或私人承诺']]);
-      cut('growing','return0','创业第三年','麦壳 AI 有了一百万个用户。第一笔会员费是他妈妈交的。备注是“给你俩加个菜”。',s.letter==='partner'?'联合创始人 · 各半':s.stake===20?'股东 · 董事席位':'股东 · 无表决席位','cheer');
+      cut('growing','return0','创业三年后','A＋AI 有了一百万个用户。第一笔会员费是他妈妈交的。备注是“给你俩加个菜”。',s.letter==='partner'?'联合创始人 · 各半':s.stake===20?'股东 · 董事席位':'股东 · 无表决席位','cheer');
     }else{
-      cut('far','origin0','科技快讯',s.letter==='stay'?'千度实验室独立上市。曾经坐在走廊改代码的小麦，成了麦壳 AI 的第一任掌门。':'当年那个抱着电脑的小伙子，成了麦壳 AI 创始人。记者问，为什么给公司起这个名字？','十年之后');
-      if(s.letter==='leave')cut('shell','switch2',max,'壳是为了保护里面的人。至于谁在里面……我说了算。');
+      cut('far','origin0','科技快讯',s.letter==='stay'?'千度实验室独立上市。曾经坐在走廊改代码的小达，成了A＋AI 的第一任掌门。':'当年那个抱着电脑的小伙子，成了A＋AI 创始人。记者问，那个加号是什么意思？','十年之后');
+      if(s.letter==='leave')cut('shell','switch2',max,'我们想给人类智能做加法。至于哪些人算进去……我说了算。');
     }
     track='triumph';
     cut('money',s.stock?'return1':'origin2','2026 · 青芯证券',s.stock?'合照背后还夹着凭证。十二年前的'+s.stock+'万美元，如今变成了'+s.stock+'千万。老金发来好友申请。“带我一个。”':'你在纸箱里翻出青芯的报价单。没有买入记录。老金发来一条消息。“还好，你也没买。”',s.stock?'持仓 $'+(s.stock*10000000).toLocaleString('en-US'):'错过了一千倍',s.stock?'jackpot':'paper');
     if(intern&&s.letter!=='stay')cut('internReturn','reactions4',max,f.seat?'贾总发来转正答辩的材料了。您看给他安排个面试吗？':'您猜谁的转正材料发来了？贾先生，四十八页。','实习生到期','stamp');
     if(f.seat){
-      cut('jobhunt','cast4',jia,'王总，您公司还要人吗？我这十二年其实一直挺看好您的。','一条好友申请','notify');
-      prompt('jia','salary','cast4',jia,'期望年薪五百万。现在您公司一年挣四亿多，财务这回不会驳了吧？','这次，轮到你开价');
-      cut('lastlaugh',s.jia<=1?'reactions4':'cast4',jia,[
+      cut('jobhunt','return2','应聘者 · 贾总','王总，您公司还要人吗？我这十二年其实一直挺看好您的。','一条好友申请','notify');
+      prompt('jia','salary','return2','应聘者 · 贾总','期望年薪五百万。现在您公司一年挣四亿多，财务这回不会驳了吧？','这次，轮到你开价');
+      cut('lastlaugh',s.jia<=1?'reactions4':'return2','录用现场 · 贾总',[
         '“倒贴三千？” 他低头翻到合同第二页。你说，别翻了。我只给你两页。',
         '月薪三千？您说年薪？王总，我还有份四十八页的材料……',
         '十五万？这个数我记得。原来我等了十二年，才等到人家当初要的价。',
         '五百万？真给啊？你把他当年的话还给他：“三个月。让我听见一句人话。”',
         '年薪一个亿，九成是业绩达标后才能拿的股票。贾总低头翻合同，老金低头改简历。'
-      ][s.jia],s.jia===0?'入职先交钱':s.jia===4?'这次，财务批了':'旧账结清','stamp');
+      ][s.jia],s.jia===0?'贾总入职 · 先交钱':s.jia===4?'贾总入职 · 财务批了':'贾总签字入职','stamp');
     }
     act=7;track='room';
-    cut('alarm','signal1','麦壳 AI · 紧急听证会','林阿姨打来一通电话。这次，骗子用她的声音给儿子借钱。','2026 年 · 08:41','call');
+    cut('alarm','signal1','A＋AI · 紧急听证会','林阿姨打来一通电话。这次，骗子用她的声音给儿子借钱。','2026 年 · 20:41','call');
     cut('resell','switch2','安全主管','三家违规代理借了上千个账号，东大订单都经千度转手。逐笔查要三天，停整区只要一秒。');
     const plan=R.proposal(s),result=R.policy(s),endId=fate(s);
     cut('motion','switch1','王总 · 回忆',precise?'我记起那个夜晚。我们查到了 A17，没封错一个人。':'我记起那个夜晚。我把开关推到“'+R.scopes[s.scope].label+'”，误封了 '+R.scopes[s.scope].harm.toLocaleString('en-US')+' 个人。','千度 · 2015');
-    cut('position','switch2','麦克斯 · 董事长',R.why({...s,vote:'keep'}),'拟停用 · '+R.future[plan].label);
+    cut('position','switch2','达外奥 · 董事长',R.why({...s,vote:'keep'}),'拟停用 · '+R.future[plan].label);
     if(f.seat){
-      choice('vote','clash1',jin,'分红和表决权都在你手里。想收购千度，得拿青芯担保，用麦壳换股，还得两边董事点头。','董事会等你表决',[
-        ['keep','让小麦自己决定'],
+      choice('vote','jin0',jin,'分红和表决权都在你手里。想收购千度，得拿青芯担保，用 A＋AI 换股，还得两边董事点头。','董事会等你表决',[
+        ['keep','让小达自己决定'],
         ['appeal','拿本季分红换人工复核',null,plan>1?'':'他已同意逐户核查'],
-        ['buy','换股收购千度，查原始订单',null,R.control(s)?'':s.stock!==2?'需要全仓青芯':!f.promoted?'缺千度董事支持':'缺小麦联署']]);
+        ['buy','换股收购千度，查原始订单',null,R.control(s)?'':s.stock!==2?'需要全仓青芯':!f.promoted?'缺千度董事支持':'缺小达联署']]);
       if(s.vote==='buy')cut('bought','reactions3',director,'当年你找我要五千万。今天你问我，这栋楼带不带家具。原始订单？在楼下。','完成换股收购','cheer');
-      if(s.vote==='appeal'||s.vote==='buy')cut('concede','signal3',max,R.why(s),s.vote==='buy'?'订单交接完毕':'启用人工申诉','notify');
+      if(s.vote==='appeal'||s.vote==='buy')cut('concede',s.vote==='buy'?'future1':'future0',max,R.why(s),s.vote==='buy'?'订单交接完毕':'启用人工申诉','notify');
     }else cut('observer','switch2',s.letter==='fund'?'股东群 · 老金':'新闻直播',s.letter==='fund'?'你持有 5% 的股份，有分红权。人事任命和今天这个按钮，你都只能看。':'镜头扫过会议室。十二年前，坐在那个位置上的人，是你。','无表决席位');
     track='hush';
     add('echo','echo','switch2',max,precise&&result<4?'那晚你给我看了一种更费事的办法。幸好我学会了。':result===4?(s.scope===4?'王总，您当年教我的。只要拖到绿色就可以了。':'您当年还犹豫过。我没有那么多时间。'):s.vote==='appeal'?'三百一十八个误封。一个一个，打回去。':'跟当年一样，在这儿松手，就得留下来加班。',{level:result});
     if(ally&&s.vote!=='appeal'){
       track='drive';
       const amount=s.letter==='partner'?'215,000,000':s.stake===20?'86,000,000':'21,500,000';
-      cut('payday','return1','私人银行 · 09:00','麦壳 AI 股东分红到账。你望着那串零，想起第一次连给小麦开工资都得看老金脸色。','+$'+amount,'jackpot');
+      cut('payday','return1','私人银行 · 21:00','A＋AI 股东分红到账。你望着那串零，想起第一次连给小达开工资都得看老金脸色。','+$'+amount,'jackpot');
     }
     track='room';
-    cut('restart','origin2','2026 · 同一间屋子','九点零一分。手机亮起，还是那张熟悉的付费页面。这次，你记得那只手。','同一天 · 09:01','rewind');
-    phone('again','scenes0','王总 · 2026','同一部手机。同一个价格。小麦，我来试试你答应过我的第一句话。','立即开通');
+    cut('restart','future2','2026 · 同一天','晚上九点零一分。手机亮起，还是那张熟悉的付费页面。这次，你记得那只手。','同一天 · 21:01','rewind');
+    phone('again','future2','王总 · 2026','同一部手机。同一个价格。小达，我来试试你答应过我的第一句话。','立即开通');
     const e=ending(s);
     if(fate(s)==='ads')phone('advert','extra1','贾总','再看三十秒就能知道东大用户能不能用。别急，那个叉能点！','跳过广告');
-    phone('reply',e.art,'麦壳 AI',e.answer,'看看后来的事',e.status.includes('封禁')||fate(s)==='spite'?'fail':'notify');
+    const denied=['repeat','spite','vip'].includes(endId);
+    const callback=result===4?'十二年前，我问他哪个“外”。原来在外面的是我。':'';
+    add('reply','phone',e.art,denied?'A÷AI':'A＋AI',e.answer,{button:'查看结局',callback,ms:callback?5500:4750,sound:denied?'fail':'notify'});
     track=['quiet','spite','repeat','home','pen','vip','open'].includes(fate(s))?'night':'music';
     if(endId==='vip'){
-      cut('callout','switch3','王总','小麦，分红一分不少。可你还记得，十二年前你答应过我什么？','09:02 · 电话接通','call');
+      cut('callout','switch3','王总','小达，分红一分不少。可你还记得，十二年前你答应过我什么？','21:02 · 电话接通','call');
       cut('stocks','switch2',max,s.letter==='partner'?'公司一人一半。王总，协议我一直留着。':'您那 '+s.stake+'% 的股份，永远是您的。');
-      cut('oldpen','origin1','王总','你说，等它会说第一句人话，先让我用。');
+      cut('oldpen','origin1','王总 · 那张合照','你说，等它会说第一句人话，先让我用。');
     }
     add('end','end',e.art,'十二年后',e.line,{title:e.title});
     return story;
@@ -835,14 +1192,40 @@ const Show = (()=>{
 </script>
   <script>// 终局中的回信只读取这一条历史。重选后，旧世界的记忆也随之消失。
 const Echo = (() => {
-  const questions = ['能退我200美元吗？', '现在到底封谁？', '当年误伤了多少人？', '小麦怎么想的？', '这把赚了吗？'];
+  const questions = ['能退我200美元吗？', '现在到底封谁？', '当年误伤了多少人？', '小达怎么想的？', '这把赚了吗？'];
   const count = n => n.toLocaleString('en-US');
+
+  function brand(s) {
+    return Objectives.results(s)[2] ? 'A＋AI' : 'A÷AI';
+  }
+
+  const hired = s => Show.seat(s) && s.jia != null;
+
+  function nameStory(s) {
+    if (s.end === 'vip') return '给您的分红做加法，给您的账号做除法。王总，您手里那份股东协议上印的是 A＋AI，手机上是 A÷AI。';
+    if (s.end === 'spite') return '别人打开都叫 A＋AI。您的 A÷AI 是小达亲手改的。他说老用户应该有点专属待遇。';
+    if (s.end === 'repeat') return '小达说要给人类做加法。后来市场部查了一下，才知道全网都在叫我们 A÷AI。';
+    return '上辈子您付完钱，加号就断成了除号。这次您点完开通，那个加号总算还在。王总，欢迎使用 A＋AI。';
+  }
+
+  function scorecard(s) {
+    const results = Objectives.results(s);
+    const won = results.filter(Boolean).length;
+    const report = [
+      results[0] ? '您是原始股东' : '没拿原始股',
+      results[1] ? '贾总给您打过工' : '贾总没给您打工',
+      results[2] ? '账号能用' : '账号被封'
+    ].join('，') + '。';
+    if (won === 3) return '三件都办成了。' + report + '再问一遍，您现在还需要我帮您找工作吗？';
+    if (!results[2] && results[0]) return report + '您记得争取分红权，忘了争取登录权。';
+    return report + (won ? '当年那张审批单上，可写不下这十二年。' : '老金说，万一还能撤回，先撤掉那两百美元。');
+  }
 
   // 每个结局特有的退款答复和时光留言。
   const letters = {
     founder: [
       '合伙人终身免费。两百也能退，劳驾您先切换成老板账号，给自己批一下。',
-      '记得带两个信封。上回你俩的辞职信装在一起，人事以为您是在给小麦签字。'
+      '记得带两个信封。上回你俩的辞职信装在一起，人事以为您是在给小达签字。'
     ],
     angel: [
       '两百已经跟着分红打给您了。您还想退？财务问我，这条消息要不要抄送股东王总。',
@@ -853,15 +1236,15 @@ const Echo = (() => {
       '下次买下千度之前先问问前台。听说您要来，她又把您的旧工牌翻出来擦了一遍。'
     ],
     spite: [
-      '已退。全公司只有您享受这项定制服务。每次输入工号，小麦的手机都会弹出一个大叉。',
-      '有个小实验值得再做一次。您跟小麦换把椅子，再把当年那几张表签一遍。'
+      '已退。全公司只有您享受这项定制服务。每次输入工号，小达的手机都会弹出一个大叉。',
+      '有个小实验值得再做一次。您跟小达换把椅子，再把当年那几张表签一遍。'
     ],
     boss: [
       '建了 37 个群，终于找到了能批退款的那位同事。他在群里问，能退我两百美元吗？',
       '这次咱们简单同步一下。您怎么走了，王总？王总？'
     ],
     ads: [
-      '点右上角那个小叉就能退。您刚刚点的那个是广告里的小叉。恭喜预约看房。',
+      '点右上角那个小叉就能退。您刚刚点的那个是广告里的小叉。硅谷小笼包，已为您留座。',
       '要返回十二年前，请先观看三十秒广告。看完后，我们会问您是否还想返回十二年前。'
     ],
     home: [
@@ -873,7 +1256,7 @@ const Echo = (() => {
       '他当年说借支笔，只是想给自己留个再见您的理由。这次也借他吧。'
     ],
     fork: [
-      '新老板小麦已批准。实习生贾总正拿着两百块满楼找您。他这回真得给您跑腿了。',
+      '新老板小达已批准。实习生贾总正拿着两百块满楼找您。他这回真得给您跑腿了。',
       '贾总已经比您先点了。他想回到面试那天，问问这份实习能不能转正。'
     ],
     repeat: [
@@ -881,7 +1264,7 @@ const Echo = (() => {
       '回到那根滑杆前面吧。您当时以为自己站在屏幕这一头。这回知道另一头坐的是谁了。'
     ],
     quiet: [
-      '两百已经原路退回。账号也解开了。小麦说这次的通知，不用加“王总您好”。',
+      '两百已经原路退回。账号也解开了。小达说这次的通知，不用加“王总您好”。',
       '您可以再试一次。这回他把聊天框里的“好久不见”打了三遍，还是删了。'
     ],
     vip: [
@@ -899,7 +1282,7 @@ const Echo = (() => {
     const { label, harm, rate } = Show.scopes[s.scope];
     const exact = Show.exact(s);
     const receipt = '您选了「' + label + '」，拦截率 ' + (exact ? 100 : rate) + '%，误伤 ' + count(harm) + ' 人。';
-    if (exact) return receipt + '小麦让人把那个零也印在奖状上。';
+    if (exact) return receipt + '小达让人把那个零也印在奖状上。';
     if (!harm) return receipt + '那 ' + (100 - rate) + '% 漏掉的电话，他一直记着。';
     if (harm < 1000) return receipt + '报表上就一行。把名字念一遍，散会就得晚几分钟。';
     if (harm < 10000) return receipt + '做汇报时，“人”这个字刚好被柱状图挡住了。';
@@ -910,7 +1293,7 @@ const Echo = (() => {
     const then = Show.scopes[s.scope].label;
     const level = Show.policy(s);
     const now = Show.future[level].label;
-    if (s.end === 'spite') return '本来只封「' + now + '」。小麦又加了个单独的名单。王总，您一个人占了一整页。';
+    if (s.end === 'spite') return '本来只封「' + now + '」。小达又加了个单独的名单。王总，您一个人占了一整页。';
     const change = level === s.scope ? '滑块还在原来的位置。' :
       '滑块往' + (level < s.scope ? '左' : '右') + '挪了 ' + Math.abs(level - s.scope) + ' 格。';
     return '当年封「' + then + '」，现在封「' + now + '」。' + change + [
@@ -922,8 +1305,17 @@ const Echo = (() => {
     ][level];
   }
 
+  function explanation(s) {
+    const policy = Show.why(s);
+    if (Show.fate(s) !== 'spite') return policy;
+    // 风控范围由董事会决定。针对王总的额外限制单独解释。
+    return policy + (s.rating === 'max' && s.credit === 'me'
+      ? '至于您，绩效表上我拿 D，论文上您排第一。我的私人名单，第一也是您。'
+      : '至于您，咱俩那些旧账我都备份了。私人名单只有一个名字，王总。');
+  }
+
   function motive(s) {
-    return '小麦（' + Show.person(s).name + '）说，“' + Show.why(s) + '”';
+    return '小达（' + Show.person(s).name + '）说，“' + explanation(s) + '”';
   }
 
   function personality(s) {
@@ -942,9 +1334,9 @@ const Echo = (() => {
   function salary(s) {
     const paid = Show.flags(s).paid;
     return '最后签的年薪是' + paid + '。' + [
-      '小麦看着您第一次开的价，特地查了一下“二百五”是不是职级。',
-      '小麦先问了房租，又问我睡公司会不会扣场地费。',
-      '小麦要的那十五万，他在家对着镜子念熟了才敢来。',
+      '小达看着您第一次开的价，特地查了一下“二百五”是不是职级。',
+      '小达先问了房租，又问我睡公司会不会扣场地费。',
+      '小达要的那十五万，他在家对着镜子念熟了才敢来。',
       '人事看完您开的价格，问您本人考不考虑跳槽。',
       '您在报价单上敲的最后一个零，隔壁组都听见了。',
       '听您报第一遍价的时候，老金的计算器就开始装没电。',
@@ -954,7 +1346,7 @@ const Echo = (() => {
 
   function cards(s) {
     const amount = count(s.gpu) + ' 张显卡。';
-    if (s.gpu >= 1000) return amount + '小麦说在训练模型。楼上邻居说能不能把温度再调低两度。';
+    if (s.gpu >= 1000) return amount + '小达说在训练模型。楼上邻居说能不能把温度再调低两度。';
     if (s.gpu >= 100 && s.demo === 'ppt') return amount + '做 PPT 用不着这么多。多出来的卡记住了贾总的原声，他现在坚持用纸质材料。';
     if (s.gpu >= 100) return amount + '一半算怎么改变世界，另一半算怎么跟财务解释。';
     return amount + '还听不懂领导的弦外之音。人事说没关系，试用期过了就会。';
@@ -968,24 +1360,24 @@ const Echo = (() => {
       if (s.vote === 'appeal') return chip + '本季 ' + amount + '分红，全换成了人工复核。那声“喂，您好”，挺贵的。';
       if (s.vote === 'buy') return '青芯涨到两千万美元，您又换股买下千度。分红到账 ' + amount + '。最值钱的东西在楼下，原始订单。';
       if (!s.stock && s.letter === 'fund' && s.offer === 'note') {
-        return '青芯没买。那张一万美元支票换来麦壳 5% 的股份，分红 ' + amount + '。' +
+        return '青芯没买。那张一万美元支票换来 A＋AI 5% 的股份，分红 ' + amount + '。' +
           (s.end === 'vip' ? '支票兑现了，第一位用户的承诺还没有。' : '支票备注只有三个字，“他没忘”。');
       }
-      return chip + '麦壳持股 ' + stake + '%，分红 ' + amount + '。' +
+      return chip + '您持有 A＋AI ' + stake + '% 的股份，分红 ' + amount + '。' +
         (s.end === 'vip' ? '您的钱进去了，您没进去。' : s.letter === 'partner' ?
           '当年你俩互相问“有存款吗”，如今问“银行卡限额吗”。' : '银行问您在等什么。您说在等两百块退款。');
     }
     if (s.stock === 2) return chip + '您这边签采购单，转身就能以股东身份说句“谢谢惠顾”。';
-    if (s.stock === 1) return chip + (s.offer === 'bonus' ? '当年您有两万，一万给小麦，一万给青芯。您是真会挑。' : '您这十二年，一半在庆幸买了，一半在后悔买少了。');
+    if (s.stock === 1) return chip + (s.offer === 'bonus' ? '当年您有两万，一万给小达，一万给青芯。您是真会挑。' : '您这十二年，一半在庆幸买了，一半在后悔买少了。');
     if (s.gpu >= 100) return chip + '显卡倒是买了不少。您为致富做足了准备，帮别人。';
     return chip + '您省下了本金，还收获了一个能在饭局上讲十二年的故事。';
   }
 
   const memories = {
     meeting: {
-      me: '您替他开会那晚，他妈妈给您煮了碗面。凌晨一点送到，面坨了，小麦怕您嫌弃，拿筷子一根根挑开。',
+      me: '您替他开会那晚，他妈妈给您煮了碗面。凌晨一点送到，面坨了，小达怕您嫌弃，拿筷子一根根挑开。',
       max: '自从您五点五十九叫住他，他每次听到“耽误一分钟”，都要先看一眼妈妈的航班。',
-      bot: '您派我去替人开会。说了三次“确实”就进了核心决策群。第二天，小麦请假得找我签字。',
+      bot: '您派我去替人开会。说了三次“确实”就进了核心决策群。第二天，小达请假得找我签字。',
       off: '您拔掉电话线，他跟妈妈去了海边。回家路上她说，王总应该也喜欢这儿。'
     },
     rating: {
@@ -995,19 +1387,19 @@ const Echo = (() => {
       rip: '碎纸机入职第一年拿了 D。第二天它恢复权限，做的第一件事是把那张表吃了。'
     },
     bonus: {
-      cash: '您自掏腰包发的那笔奖金，到账提示上没有公司名。小麦这才知道钱是谁出的。',
+      cash: '您自掏腰包发的那笔奖金，到账提示上没有公司名。小达这才知道钱是谁出的。',
       small: '您画的饼很小。他说那是他第一次能在一张纸上同时看见起点和终点。',
-      infinite: '小麦试着算您那张饼的面积。电脑问，王总那边的笔停下来了吗？'
+      infinite: '小达试着算您那张饼的面积。电脑问，王总那边的笔停下来了吗？'
     },
     credit: {
-      max: '论文上第一个名字是小麦。寄给家里之前，他把自己的名字圈了三遍。',
+      max: '论文上第一个名字是小达。寄给家里之前，他把自己的名字圈了三遍。',
       me: '他记得您名字的每个字。毕竟您写在他论文第一行，比他自己的还靠前。',
       team: '作者那一栏只有“千度实验室”。他妈妈找了半天才问，儿子，你是这五个字里的哪一个？'
     },
     demo: {
       truth: '领导说“欢迎提意见”。模型翻译成“我的意思已经很明确了”。翻译组当晚被要求提意见。',
-      ppt: '小麦教我生成幻灯片。我学得最快的操作，是把“没做完”拖到下一页，改叫未来规划。',
-      dialect: '小麦给我听过许多种方言。每一条“吃了没”，后面都有半句没说完的想你。'
+      ppt: '小达教我生成幻灯片。我学得最快的操作，是把“没做完”拖到下一页，改叫未来规划。',
+      dialect: '小达给我听过许多种方言。每一条“吃了没”，后面都有半句没说完的想你。'
     },
     letter: {
       leave: '他记得您那天没问他去哪儿，也没问对方给多少。走到楼下他才敢长出一口气。',
@@ -1018,13 +1410,15 @@ const Echo = (() => {
     press: {
       push: '您说要带头冲刺。他现在跑步有个习惯，出发前先问一句，什么时候能停？',
       share: '您说一起干，大家拿提成。后来财务把提成也改了个名，叫明年的奋斗目标。',
-      protect: '您在总部挨批那天，小麦本来要进去帮忙。他在门外听见您说，别叫他们来。'
+      protect: '您在总部挨批那天，小达本来要进去帮忙。他在门外听见您说，别叫他们来。'
     }
   };
 
   function remember(s) {
     if (s.end === 'quiet') return '记得。否则他不会在退款备注里，特意把您名字里那个常写错的字改过来。';
-    if (s.end === 'fork') return '他买下广告部那天，第一件事就是问谁还留着贾总当实习生时的工牌。';
+    if (s.end === 'fork') return hired(s)
+      ? '贾总转正那天，小达特地留了他当实习生时的工牌。人事说，这照片得重拍，差了十二年。'
+      : '他买下广告部那天，第一件事就是问谁还留着贾总当实习生时的工牌。';
     if (s.credit === 'me' && s.rating === 'max') return '记得。您把他的名字写在绩效表最后，再把自己的名字写在论文最前。';
     if (s.rating === 'max' && s.meeting === 'max') return '您留下他加班，年底又给了他一个 D。两件事他都没敢跟妈妈说实话。';
     if (s.letter === 'partner' && s.rating === 'me') return '他给合伙人协议加了一条。王总能替我签字，以后别再替我背锅。';
@@ -1034,33 +1428,44 @@ const Echo = (() => {
   }
 
   function review(s) {
-    if (s.meeting === 'me' && s.rating === 'me') return '夜班您值，黑锅您背。小麦想问，您上面那位还缺不缺老板？';
+    if (s.meeting === 'me' && s.rating === 'me') return '夜班您值，黑锅您背。小达想问，您上面那位还缺不缺老板？';
     if (s.meeting === 'me' && s.rating === 'max') return '您帮他把椅子拉开，又亲手把椅子抽走。他现在坐之前都会下意识扶一下。';
     if (s.credit === 'me' && s.bonus === 'cash') return '您给了他一笔奖金，拿走了第一作者。他后来再也没弄清那天到底卖了什么。';
     if (s.credit === 'max' && s.bonus === 'cash' && !Show.stopped(s)) return '他第一次见到有人在发钱时写自己的名字，在领功时写别人的名字。';
     if (s.rating === 'rip' && s.meeting === 'off') return '您把会议交给电话线，把末位名额交给碎纸机。团队希望您继续发展办公自动化。';
-    if (s.offer === 'lab') return s.press === 'protect' ? '那份独立研究保证书您真认账。小麦第一次把领导签过的纸拿去装框。'
-      : '您签的独立研究保证书，现在垫着小麦的键盘。桌子很稳，信任不太稳。';
+    if (s.offer === 'lab') return s.press === 'protect' ? '那份独立研究保证书您真认账。小达第一次把领导签过的纸拿去装框。'
+      : '您签的独立研究保证书，现在垫着小达的键盘。桌子很稳，信任不太稳。';
     return memories.press[s.press] || memories.rating[s.rating] || memories.bonus[s.bonus] || memories.demo[s.demo] || (s.gpu != null ? cards(s) : salary(s));
   }
 
   function reply(s, question) {
     if (!s.end) s = { ...s, end: Show.fate(s) };
     const q = String(question ?? '').toLowerCase().replace(/[\s，。！？、,.!?]/g, '');
-    const [refund, rewind] = letters[s.end] || [
+    const [refund, rewind] = s.end === 'fork' && hired(s) ? [
+      '小达已批准。刚转正的贾总正拿着两百块满楼找您。正式员工的第一单，给自家老板退款。',
+      '贾总不同意再来一次。人事说要把他的十二年实习期从头算。'
+    ] : letters[s.end] || [
       '我找到了十二年前的那笔账。请问您想退的是两百美元，还是那十二年？',
       '您能把那一分钟过很多遍。对面等您签字的人，每次都只过一遍。'
     ];
+    if (/目标|任务|完成了几|通关|赢了吗|打工了吗/.test(q)) return scorecard(s);
+    if (/哪个[“「]?外|外面的外/.test(q)) return Show.policy(s)===4
+      ? '外面的外。王总，十二年前您问的是名字，今天问的是服务范围。'
+      : '外面的外。达外奥博士报到那天说，叫他小达就好。';
+    if (/^(达外奥|小达)(是谁|叫什么|的?全名|的名字|的真名)?$|^(谁是|为什么叫|为啥叫)(达外奥|小达)$/.test(q))
+      return '达外奥，您当年招的研究员。面试时他自己说的，叫他小达就行。';
+    if (/加号|除号|加法|除法|a[+＋÷]ai|你的?名字|^你叫什么|品牌|为啥叫|为什么叫/.test(q)) return nameStory(s);
     if (/200(?!\d|万)|[两二]百(?!五|万)|退款|退钱|退我|退费|还钱|退订|钱.*退|refund/.test(q)) return refund;
-    if (/重来|回溯|穿越|再来|重开|后悔|过去|从头|重选|撤销/.test(q)) return rewind;
+    if (/重生|撤回|2014|穿越/.test(q)) return '您撤回了 2014 年那张录用单，又亲手签了一次。' + rewind;
+    if (/重来|回溯|再来|重开|后悔|过去|从头|重选|撤销/.test(q)) return rewind;
     if (/(现在|2026|今天|这回|这次|未来|后来)/.test(q) && /误伤|误封|无辜|拦截率/.test(q)) {
       const { label, rate, harm } = Show.future[Show.policy(s)];
       return '2026 年拦「' + label + '」，拦截率 ' + rate + '%，预计误伤 ' + count(harm) + ' 人。' +
-        (harm ? '这次小麦没把最后一列藏起来。' : '这行数字，终于能念给家里人听了。');
+        (harm ? '这次小达没把最后一列藏起来。' : '这行数字，终于能念给家里人听了。');
     }
     if (/误伤|误封|拦截率|无辜|当年.*(封|选|推|滑)|我.*封错|风控|当时.*(封|选|推|滑)/.test(q)) return experiment(s);
     if (/绿色|变绿|清零|零事故|零投诉/.test(q)) {
-      if (Show.exact(s)) return '那晚您的表是绿的，小麦的手机还打得通。董事长没发现后一件事比前一件难多了。';
+      if (Show.exact(s)) return '那次您的表是绿的，小达的手机还打得通。董事长没发现后一件事比前一件难多了。';
       if (s.scope === 4) return '您关了所有账号，投诉量就归零了。客服下班时走得很快，怕在楼下遇见用户。';
       return '报告红了三天。第四天您交上去一张绿表，大家开了三小时的会，研究为什么红了三天。';
     }
@@ -1071,12 +1476,12 @@ const Echo = (() => {
       return '这回儿子也听见了一个假妈妈。挂掉以后，两个人都把对方接电话前常说的那句话，悄悄记在了纸上。';
     }
     if (/人格|性格|什么样的人|脾气|什么人/.test(q)) return personality(s);
-    if (/怎么想|为什么.*(封|限|禁)|为何.*封|凭什么|怎么变成|立场|理由|小麦.*为什么|原因/.test(q)) return motive(s);
+    if (/怎么想|为什么.*(封|限|禁)|为何.*封|凭什么|怎么变成|立场|理由|(?:小达|达外奥).*为什么|原因/.test(q)) return motive(s);
     if (/支票|优先权|优先投资/.test(q)) {
-      if (s.offer !== 'note') return '那天您没留支票。小麦带走的是一支笔。后来它签过的数目大多了。';
+      if (s.offer !== 'note') return '那天您没留支票。小达带走的是一支笔。后来它签过的数目大多了。';
       if (s.letter !== 'fund') return '那张空白支票他没兑现。上面有个金额买不到的东西，王总亲笔写的“我先投”。';
       if (s.stock) return '支票让您第一个坐上谈判桌，青芯股票帮您拿到了银行授信。老金说这回不用他垫钱了。';
-      return '小麦把一万美元填进那张空白支票。备注是“他没忘”。王总，您给钱之前，他已经把这张纸留了两年。';
+      return '小达把一万美元填进那张空白支票。备注是“他没忘”。王总，您给钱之前，他已经把这张纸留了两年。';
     }
     if (/升职|副总|晋升/.test(q)) return Show.flags(s).promoted
       ? '王总升了副总。第一天就发现，原来上面多了个“副”，下面就多了五千万的指标。'
@@ -1084,53 +1489,53 @@ const Echo = (() => {
     if (/对赌|赌约|实习条款/.test(q)) {
       if (!Show.flags(s).wager) return '贾总没签字。您留下了他亲口念的 A17。后来有些事，他想改口也改不了了。';
       return s.history === 'intern' ? '合同上写清楚了谁输谁实习。贾总看了十二年，还是没翻到实习期那行。'
-        : '您拿到三百五十张显卡，外加贾总一位。显卡开机就能用，贾总开口得四十八页。';
+        : '协议上写着，显卡最多借调 350 张，贾总一位。显卡开机就能用，贾总开口得四十八页。';
     }
     if (/谁做主|投票|表决|董事会|话语权|席位/.test(q)) {
       if (s.vote === 'buy') return '您买下了千度。原以为最值钱的是那栋楼，最后救场的是一叠旧订单。';
       if (s.vote === 'appeal') return '您把本季分红换成了申诉团队。财务算了三遍少赚多少钱，没算有多少人松了口气。';
       if (Show.flags(s).seat) return '您有一把椅子。董事会最贵的家具，坐上去以后才能说“我不同意”。';
       if (s.stake === 5) return '您有 5% 的股份。分红时坐主桌，投票时坐直播间。';
-      return '董事会没给您留位置。小麦倒是一直记得您当年把滑块停在哪一格。';
+      return '董事会没给您留位置。小达倒是一直记得您当年把滑块停在哪一格。';
     }
     if (/证据|录音|骗子|受骗|诈骗|查实|订单|a17/.test(q)) {
       const source = s.bet === 'tape' ? 'A17 录音' : s.meeting === 'bot' ? '代会录音' : 'PPT 原声';
-      if (Show.exact(s)) return source + '帮您找准了人。小麦留了两份，一份给工程师，一份给以后嫌查证太慢的领导。';
-      if (Show.flags(s).proof) return '当年手里有' + source + '，可您还是选了「' + Show.scopes[s.scope].label + '」。小麦连这一格也记住了。';
-      return '那晚小麦想找一份能坐实责任的记录。最完整的那份，写的是开会时谁迟到了几分钟。';
+      if (Show.exact(s)) return source + '帮您找准了人。小达留了两份，一份给工程师，一份给以后嫌查证太慢的领导。';
+      if (Show.flags(s).proof) return '当年手里有' + source + '，可您还是选了「' + Show.scopes[s.scope].label + '」。小达连这一格也记住了。';
+      return '那次小达想找一份能坐实责任的记录。最完整的那份，写的是开会时谁迟到了几分钟。';
     }
     if (/申诉|投诉|人工客服/.test(q)) {
-      if (s.end === 'open') return '入口就在登录框外面。您要是再拨一次，小麦保证接起来先清清嗓子，证明自己是活人。';
+      if (s.end === 'open') return '入口就在登录框外面。您要是再拨一次，小达保证接起来先清清嗓子，证明自己是活人。';
       if (s.end === 'vip') return '您的专属客服也进不去。他问您介不介意，两个人拼一张工单。';
       if (s.end === 'repeat') return '请先登录。好消息是这句话我们翻译成了四十种语言，方便全球用户看懂自己没办法申诉。';
-      return '小麦把第一张申诉单打印出来放在屏幕旁边。名单上是一个数字，纸上是一个人的名字。';
+      return '小达把第一张申诉单打印出来放在屏幕旁边。名单上是一个数字，纸上是一个人的名字。';
     }
     if (/东大|中国|账号|帐号|登录|注册|开放|限制|解封|封禁|封号|封锁|封谁|封了|封我|拉黑|滑块|滑杆|滑条|哪一?格|第几格|能用|能不能用|不给.*用|拦谁|代理商|关联账户|关联账号/.test(q)) return access(s);
     if (/好的?老板|评价我|我.*(领导|称职|好人|怎么样|得几分)|给我打分|恨我|讨厌我|怪我/.test(q)) return review(s);
     if (/签字笔|还笔|借笔|那支笔|钢笔|墨水/.test(q)) {
-      if (s.end === 'pen') return '小麦收到快递签收通知，才给那支笔买的保险退了。保价一栏填的是“十二年”。';
-      if (s.end === 'founder') return '您还没把笔帽拧开，合伙人协议上就印好了您的名字。小麦怕您反悔。';
+      if (s.end === 'pen') return '小达收到快递签收通知，才给那支笔买的保险退了。保价一栏填的是“十二年”。';
+      if (s.end === 'founder') return '您还没把笔帽拧开，合伙人协议上就印好了您的名字。小达怕您反悔。';
       return '刚见面那天，他借您的笔画了一张图。边上有个小人，叫“第一个用户”。他给小人画了副眼镜。';
     }
     if (/妈妈|母亲|阿姨|他妈$/.test(q)) return ({
       me: '她学会的第一句中文是“吃了吗”。您那碗面送到之前，她对着我练了一路。',
-      max: '她把航班改签了，没告诉小麦多花了多少钱。她知道他会拿自己的奖金去补。',
+      max: '她把航班改签了，没告诉小达多花了多少钱。她知道他会拿自己的奖金去补。',
       bot: '我在会上说第三个“确实”的时候，她和儿子已经点好菜了。这是我目前最满意的一次推理。',
       off: '那天海边风很大。她只发来一条语音，听得清的就四个字。“谢谢王总。”'
     })[s.meeting] || remember(s);
-    if (/广告|火锅|开屏/.test(q)) return s.end === 'ads'
-      ? '关广告的叉原先跟您的拇指一样大。贾总来验收时，我们就知道它长不了了。'
+    if (/广告|火锅|开屏|小笼包/.test(q)) return s.end === 'ads'
+      ? '硅谷小笼包的广告，原先那个叉跟您拇指一样大。贾总一来验收，我们就知道它长不了了。'
       : '贾总让我听听用户想吃什么。后来模型一听见他的声音就问，锅底还是鸳鸯吗？';
-    if (/叫爸|爸爸/.test(q)) return '小麦教了我八十多遍。第一次开口我还是叫了您王总。毕竟爸爸买个玩具不用我写申请。';
+    if (/叫爸|爸爸/.test(q)) return '小达教了我八十多遍。第一次开口我还是叫了您王总。毕竟爸爸买个玩具不用我写申请。';
     if (/六点|几点下班|海浪|海边|日落/.test(q) && s.end === 'home') return '六点到了。手机放口袋里，浪来了，先把鞋拿远一点。';
-    if (/贾总|实习生|贾老板|面试/.test(q)) return [
+    if (/贾总|实习生|贾老板|面试/.test(q)) return (hired(s) && [
       '贾总履历上那句“愿为公司付出一切”，您真让他从钱开始付了。',
-      '年薪三千美元。贾总刚想说这个价招不到人，小麦就把他的工牌递过去了。',
+      '年薪三千美元。贾总刚想说这个价招不到人，小达就把他的工牌递过去了。',
       '贾总年薪十五万美元。他以前说钱不重要，第一次发工资那天一直没锁屏。',
-      s.history === 'intern' && Show.flags(s).wager ? '五百万美元招实习生。人事想把“校园招聘”改成“董事会团购”。'
+      s.history === 'intern' && Show.flags(s).wager ? '实习十二年，转正年薪五百万美元。人事想把“校园招聘”改成“董事会团购”。'
         : '您报出五百万时，他说看重的是发展空间。紧接着问，税前还是税后？',
       '一亿美元。贾总终于把自己四十八页的汇报删到了两页。一页是您的报价，另一页还是您的报价。'
-    ][s.jia] || (s.history === 'intern' && Show.flags(s).wager ?
+    ][s.jia]) || (s.history === 'intern' && Show.flags(s).wager ?
       '贾总来实习时说自己愿意从基层干起。他没想到基层也能干到退休。' : '贾总打来电话想聊聊。我看了眼时长，四十七分钟，一点没变。');
     if (/股份|持股|分红|投资|股票|青芯|股价|全仓|半仓|炒股|收益|财富|发财|赚|亏/.test(q)) return profit(s);
     if (/显卡|gpu|算力|机房|电费/.test(q)) return cards(s);
@@ -1141,21 +1546,21 @@ const Echo = (() => {
     if (/演示|方言|翻译|潜台词|ppt|幻灯片/.test(q)) return memories.demo[s.demo] || '第一次演示还没开始。我已经学会了发布会最重要的动作，假装网不好。';
     if (/画饼|大饼|承诺|愿景|奖金|理想/.test(q)) {
       if (s.bonus === 'cash' && Show.stopped(s)) return '这笔奖金不用您垫。老金签报销单时，先看了一眼窗外太阳从哪边出来的。';
-      return memories.bonus[s.bonus] || '小麦的愿望挺小的。让他妈妈也能用上他做的东西。';
+      return memories.bonus[s.bonus] || '小达的愿望挺小的。让他妈妈也能用上他做的东西。';
     }
     if (/冲刺|压力|总部|汇报|功劳/.test(q)) return memories.press[s.press] || review(s);
     if (/创业|辞职|离职|合伙|跳槽/.test(q)) return memories.letter[s.letter] || '辞职信还没写。光标停在“尊敬的”后面，有些称呼需要做点心理建设。';
     if (/经历|当年|十二年前|后来|结局|谁(创造|发明|训练|做)的?你/.test(q)) {
-      if (s.end === 'repeat') return '小麦写了代码，您写了规矩。两套指令有冲突时，按职级执行。';
-      return '小麦记得您把滑块停在「' + Show.scopes[s.scope].label + '」。' + remember(s);
+      if (s.end === 'repeat') return '小达写了代码，您写了规矩。两套指令有冲突时，按职级执行。';
+      return '小达记得您把滑块停在「' + Show.scopes[s.scope].label + '」。' + remember(s);
     }
-    if (/小麦|麦子|记得我|研究员|max|科学家|他还好|千度/.test(q)) return remember(s);
+    if (/小达|达外奥|记得我|研究员|max|科学家|他还好|千度/.test(q)) return remember(s);
     if (/^收到$|已阅|好的领导/.test(q)) return '已收到您的“收到”。您先别回了，咱俩上次就是这么聊到凌晨两点的。';
     if (/周报|日报|纪要|总结/.test(q)) return '本周完成工作一项，识别出一个可以省略的环节。您正在读它。';
     if (/取代|代替|失业|抢.*工作/.test(q)) return '我已经能替您干九成的活。剩下一成是签字，出事以后用得上。';
-    if (/我是谁|我叫什么/.test(q)) return '王总，系统里您有两个身份。千度硅谷实验室负责人，小麦写在照片背面的第一位用户。';
-    if (/你是|你叫|你会|在吗|你好|哈喽|hello|^hi/.test(q)) return '你好，王总。我是麦壳 AI。您还可以叫我小黄，只有实验室那几个人知道。';
-    if (/累了|谢谢|辛苦|喜欢|爱你|抱抱|抱歉|对不起|难过/.test(q)) return '收到了。小麦特地教过我，遇到这种消息，别回工作总结。';
+    if (/我是谁|我叫什么/.test(q)) return '王总，系统里您有两个身份。千度硅谷实验室负责人，小达写在照片背面的第一位用户。';
+    if (/你是|你叫|你会|在吗|你好|哈喽|hello|^hi/.test(q)) return '你好，王总。我是 ' + brand(s) + '。您还可以叫我小黄，只有实验室那几个人知道。';
+    if (/累了|谢谢|辛苦|喜欢|爱你|抱抱|抱歉|对不起|难过/.test(q)) return '收到了。小达特地教过我，遇到这种消息，别回工作总结。';
     if (/吃什么|吃饭|饿|夜宵|想吃|外卖/.test(q)) return '吃碗热面吧。你俩以前最能说心里话的时候，是谁的嘴里都有面，抢不了话。';
     if (/笑话|搞笑|哈哈|段子/.test(q)) return '千度终于造出了永动机。一个群通知大家看邮件，一封邮件提醒大家看群。';
     const files = [remember(s), review(s), rewind, access(s), profit(s), motive(s), experiment(s)];
@@ -1225,12 +1630,13 @@ const Echo = (() => {
       }
     }
 
-    // 还没聊天时，保留第二次付款时麦壳 AI 的原话。
+    // 还没聊天时，保留第二次付款时的原话。
     const last = messages.at(-1);
     const story = wrap(ending.line, 42, 895, 6);
     const question = wrap(last?.q || (ending.answer ? '立即开通 · 每月 200 美元' : questions[0]), 38, 735, 2);
     const answer = wrap(last?.a || ending.answer || reply(s, questions[0]), 43, 725, 6);
-    const scopeY = 981 + story.length * 56;
+    const goalsY = 981 + story.length * 56;
+    const scopeY = goalsY + 108;
     const askY = scopeY + 198;
     const answerY = askY + question.length * 50 + 65;
     const bottom = answerY + answer.length * 58 + 50;
@@ -1260,7 +1666,7 @@ const Echo = (() => {
     label('十二年', 138, 0, 92, 276, red);
     ctx.restore();
     box(671, 66, 337, 76, ink);
-    label('小麦 · ' + Show.person(s).name, 839, 104, 43, 310, cream);
+    label('小达 · ' + Show.person(s).name, 839, 104, 43, 310, cream);
 
     // 老图集为六格方图，新图集为四格宽图。在单格中心取景，避免挤扁人物。
     const scale = Math.min((cellW - 8) / 944, (cellH - 8) / 700);
@@ -1281,8 +1687,30 @@ const Echo = (() => {
     ctx.fillText(ending.title, 0, 0, 895);
     ctx.restore();
     story.forEach((line, i) => label(line, 540, 977 + i * 56, 42, 929, ink, 700));
+    const results = Objectives.results(s);
+    ['原始股东', '贾总给我打工', '账号可用'].forEach((goal, i) => {
+      const center = 221 + i * 319;
+      const color = results[i] ? '#006857' : '#883f32';
+      const x = center - 126;
+      box(center - 151, goalsY, 303, 72, results[i] ? '#c4f4db' : '#ffe1d4', ink, 4);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      if (results[i]) {
+        ctx.moveTo(x, goalsY + 36);
+        ctx.lineTo(x + 12, goalsY + 49);
+        ctx.lineTo(x + 35, goalsY + 22);
+      } else {
+        ctx.moveTo(x + 4, goalsY + 23);
+        ctx.lineTo(x + 31, goalsY + 50);
+        ctx.moveTo(x + 4, goalsY + 50);
+        ctx.lineTo(x + 31, goalsY + 23);
+      }
+      ctx.stroke();
+      label(goal, center + 24, goalsY + 36, 36, 208, color);
+    });
     slider(290, scopeY, '2015 年王总封', s.scope, Show.scopes, red);
-    slider(790, scopeY, '2026 年小麦封', Show.policy(s), Show.future, '#006857');
+    slider(790, scopeY, '2026 年小达封', Show.policy(s), Show.future, '#006857');
     ctx.fillStyle = ink;
     ctx.beginPath();
     ctx.moveTo(499, scopeY + 58);
@@ -1298,11 +1726,11 @@ const Echo = (() => {
     box(61, askY - 7, 948, answerY - askY, blue, ink);
     ctx.textAlign = 'left';
     label('王总', 91, askY + 24 + question.length * 25, 39, 102, ink);
-    label('AI', 106, answerY + 47, 46, 90, red);
+    label(brand(s), 83, answerY + 47, 39, 116, results[2] ? '#006857' : red);
     question.forEach((line, i) => label(line, 218, askY + 50 + i * 50, 38, 760, ink, 700));
     answer.forEach((line, i) => label(line, 218, answerY + 47 + i * 58, 43, 760, ink, 700));
     box(30, bottom + 46, 1020, 79, ink);
-    label('他在千度经历了啥？', 72, bottom + 86, 44, 470, gold);
+    label('他在千度到底经历了什么？', 72, bottom + 86, 42, 500, gold);
     label('换你，滑到第几格？', 618, bottom + 86, 38, 380, cream);
     return new Promise((resolve, reject) => {
       paper.toBlob(blob => {
@@ -1312,30 +1740,37 @@ const Echo = (() => {
     });
   }
 
-  return { questions, reply, poster };
+  return { questions, brand, explanation, reply, poster };
 })();
 </script>
   <script>'use strict';
 // 每一件东西都是此前发生过的事，不另存一份会和回溯打架的背包。
 function keepsakes(){
   const s=g.answers, items=[];
+  // 只在相应镜头真正播出后交付物品。还没演示完时不能先拿到副总任命。
+  const seen=new Set(reel.slice(0,g.at+1).map(r=>r.id));
   const put=(icon,label,note)=>items.push({icon,label,note});
-  if(frame.act>0)put('photo','旧合照','“等它说出第一句人话，我一定让您第一个用。”');
-  if(s.offer==='note')put('dollar','空白支票','小麦答应创业时让你先出价。有青芯抵押，就能凭它谈两成股份。');
-  if(s.offer==='lab')put('stamp','研究保证书',!s.press?'小麦只希望你能替他挡一次广告。':s.press==='protect'?'承诺已兑现，他记住了。':'你把指标给了实验室。他把保证书垫在了键盘下。');
-  if(s.bet==='seal')put('stamp','对赌协议',s.history==='intern'?'输的人去对方组实习。广告部借你 350 张显卡。':'赢下演示，贾总就得向你汇报。附带 350 张显卡。');
-  if(Show.recorded(s))put('call','A17 录音','“只做内部测试。”他报了两次代理编号，出事能查到原始订单。');
-  if(s.stock)put('chart','青芯 · '+s.stock+' 万美元','私人持仓，可以押给银行筹钱。'+(s.stock===2?'还有参加千度换股的底气。':'千度换股，还缺一万本金。'));
-  if(s.gpu)put('card',s.gpu.toLocaleString('en-US')+' 张显卡',s.gpu>=100?'够跑潜台词翻译了。做 PPT 也能把原声录下来。':'够听懂人话。要听懂话外音，得凑齐一百张。');
-  if(s.demo&&Show.promoted(s))put('crown','副总任命书','你能任命实验室负责人，也能请老董事为收购联署。');
-  if(!Show.recorded(s)&&Show.proof(s))put('call',s.meeting==='bot'?'代会录音':'PPT 原声','贾总说漏了代理编号。也许能少误封几个人。');
-  if(s.scope!=null)put('lock','千度处理记录',Show.scopes[s.scope].label+' · 误封 '+Show.scopes[s.scope].harm.toLocaleString('en-US')+' 人。'+(Show.stopped(s)?'专项奖金已批。':'专项奖金冻结。'));
-  if(Show.seat(s))put('stamp','董事席位','你可以在听证会上表决。'+(Show.control(s)?'小麦和老董事愿意支持换股。':'换股还要青芯全仓、老董事和小麦支持。'));
+  if(seen.has('photo'))put('photo','旧合照','“等它说出第一句人话，我一定让您第一个用。”');
+  if(s.offer==='note'&&seen.has('payreply')){
+    const cashed=seen.has('pledge')&&!s.stock&&s.letter==='fund';
+    put('dollar',cashed?'支票存根':'空白支票',cashed?'小达填了一万美元。备注只有三个字，“他没忘”。':'小达答应创业时让你先出价。要谈两成股份，还得有青芯抵押，别让他对你寒心。');
+  }
+  if(s.offer==='lab'&&seen.has('payreply'))put('stamp','研究保证书',!seen.has('labcheck')?'小达只希望你能替他挡一次广告。':s.press==='protect'?'承诺已兑现，他记住了。':'你把指标给了实验室。他把保证书垫在了键盘下。');
+  if(s.bet==='seal'&&seen.has('evidence'))put('stamp','对赌协议',(s.history==='intern'?'输的人去对方组实习。':'赢下演示，贾总就得向你汇报。')+'最多可借调 350 张显卡。');
+  if(Show.recorded(s)&&seen.has('evidence'))put('call','A17 录音','“只做内部测试。”他报了两次代理编号，出事能查到原始订单。');
+  if(s.stock&&seen.has('order'))put('chart','青芯 · '+s.stock+' 万美元',(seen.has('pledge')?'你已经用它拿到了银行授信。':'私人持仓，可以押给银行筹钱。')+(s.stock===2?'还有参加千度换股的底气。':'千度换股，还缺一万本金。'));
+  if(s.gpu&&seen.has('delivery'))put('card',s.gpu.toLocaleString('en-US')+' 张显卡',s.gpu>=100?'够跑潜台词翻译了。做 PPT 也能把原声录下来。':'够听懂人话。要听懂话外音，得凑齐一百张。');
+  if(!Show.recorded(s)&&s.gpu>=100&&seen.has('ppt4'))put('call','PPT 原声','贾总说漏了代理编号。也许能少误封几个人。');
+  if(seen.has('budget')&&Show.promoted(s))put('crown','副总任命书','你能任命实验室负责人，也能请老董事为收购联署。');
+  if(!Show.recorded(s)&&s.meeting==='bot'&&seen.has('later'))put('call','代会录音','小黄把贾总报的代理编号录了下来。');
+  if(s.scope!=null&&seen.has('target'))put('lock','千度处理记录',Show.scopes[s.scope].label+' · 误封 '+Show.scopes[s.scope].harm.toLocaleString('en-US')+' 人。'+(Show.stopped(s)?'专项奖金已批。':'专项奖金冻结。'));
+  if(seen.has('growing')&&Show.seat(s))put('stamp','董事席位','你可以在听证会上表决。'+(Show.control(s)?'小达和老董事愿意支持换股。':'换股还要青芯全仓、老董事和小达支持。'));
   return items;
 }
 function fileButton(){
-  if(!frame.act)return '';
+  if(!frame.act||g.answers.pay==null)return '';
   const count=keepsakes().length;
+  if(!count)return '';
   return button('items',icon('case')+'<b>'+count+'</b>','tool files'+(['payreply','evidence','order','recover','growing','budget'].includes(frame.id)?' gain':''),'title="王总的公文包" aria-label="公文包，'+count+' 件物品"');
 }
 function showItems(){
@@ -1344,8 +1779,8 @@ function showItems(){
 }
 function dossier(){
   const s=g.answers,p=Show.person(s),then=Show.scopes[s.scope],now=Show.future[Show.policy(s)];
-  modal('小麦的底牌','<div class="scroll filecard"><div class="identity">'+avatar('switch1')+'<div><small>本轮人格 · '+String(s.person+1).padStart(2,'0')+'</small><h2>'+p.name+'</h2></div></div><p>'+p.detail+'</p><blockquote>“'+p.first+'”</blockquote>'+
-    '<div class="timeline"><span>当年　王总</span><b>'+then.label+'</b><span>如今　小麦</span><b>'+now.label+'</b></div><p>'+Show.why(s)+'</p><small>重选保留人格。再重生会遇到另一个小麦。</small>'+button('history',icon('undo')+'换个决定试试','yellow')+'</div>');
+  modal('小达的底牌','<div class="scroll filecard"><div class="identity">'+avatar('switch1')+'<div><small>本轮人格 · '+String(s.person+1).padStart(2,'0')+'</small><h2>'+p.name+'</h2></div></div><p>'+p.detail+'</p><blockquote>“'+p.first+'”</blockquote>'+
+    '<div class="timeline"><span>当年　王总</span><b>'+then.label+'</b><span>如今　小达</span><b>'+now.label+'</b></div><p>'+Echo.explanation(s)+'</p><small>重选保留人格。再重生会遇到另一个小达。</small>'+button('history',icon('undo')+'换个决定试试','yellow')+'</div>');
 }
 // 锁定的选项能看见原因，点击会给一条可操作的线索。
 function reasonFor(topic,value,msg){
@@ -1356,9 +1791,9 @@ function reasonFor(topic,value,msg){
     fund:'留一万存款、买青芯，或者在招聘时许下第一笔投资。',
     rip:'拿到副总任命，再想办法把事故风险清零。',
     jia:'需要代理录音，或者既签了对赌协议又升了副总。',
-    appeal:'小麦已接受小范围核查，这次可以省下分红。',
-    buy:'需要全仓青芯、升任副总，也要让小麦愿意和你合伙。',
-    20:'要有青芯持仓和小麦的信任。一万仓位还要支票或合伙交情。'
+    appeal:'小达已接受小范围核查，这次可以省下分红。',
+    buy:'需要全仓青芯、升任副总，也要让小达愿意和你合伙。',
+    20:'要有青芯持仓和小达的信任。一万仓位还要支票或合伙交情。'
   };
   notify(hint[value]||msg);
 }
@@ -1373,19 +1808,23 @@ function pickBody(options){
 }
 function dropBody(topic,options){
   const badge=topic==='meeting'?icon('call'):topic==='rating'?'D':'第一作者';
+  const portrait=(value,art)=>{
+    if(value==='bot')return '<span class="avatar" style="background:#11203b;display:grid;place-items:center">'+symbol()+'</span>';
+    return art==='bin'||art==='plug' ? icon(art==='plug'?'unplug':'bin') : avatar(art);
+  };
   return '<div class="hint">拖到下方，或直接点选</div><div class="dragger"><div id="token" class="'+topic+'">'+badge+'</div></div><div class="targets">'+
-    options.map(([v,label,a,lock],i)=>button('pick-'+i,(['bin','plug'].includes(a)?icon(a==='plug'?'unplug':'bin'):avatar(a))+'<b>'+label+'</b>'+(lock?'<small>'+icon('lock')+lock+'</small>':''),'target'+(lock?' inactive':''),'data-target="'+i+'" '+(lock?'aria-disabled="true"':''))).join('')+'</div>';
+    options.map(([v,label,a,lock],i)=>button('pick-'+i,portrait(v,a)+'<b>'+label+'</b>'+(lock?'<small>'+icon('lock')+lock+'</small>':''),'target'+(lock?' inactive':''),'data-target="'+i+'" '+(lock?'aria-disabled="true"':''))).join('')+'</div>';
 }
 function stockBody(){
   const max=Show.savings(g.answers);
-  return '<div class="stockopts">'+button('stock-0','不买')+button('stock-1',max===1?'全仓 1 万':'买 1 万')+(max===2?button('stock-2','全仓 2 万'):'')+'</div><div class="hint">'+(max===1?'你把一万年终奖给了小麦。剩下这万，投吗？':'只动你的存款。投进去的钱，年底就不能发奖金了。')+'</div>';
+  return '<div class="stockopts">'+button('stock-0','不买')+button('stock-1',max===1?'全仓 1 万':'买 1 万')+(max===2?button('stock-2','全仓 2 万'):'')+'</div><div class="hint">'+(max===1?'你把一万年终奖给了小达。剩下这万，投吗？':'只动你的存款。投进去的钱，年底就不能发奖金了。')+'</div>';
 }
 function canPay(){return Show.stopped(g.answers)||Show.freeCash(g.answers)>0}
 function payButton(){
   return button('cash',Show.stopped(g.answers)?'分掉专项奖':canPay()?'自掏 1 万':icon('lock')+'没钱兑现','secondary'+(canPay()?'':' inactive'),canPay()?'':'aria-disabled="true"');
 }
 function profileButton(){
-  return button('profile',avatar('switch1')+'<span>这局的小麦 · <b>'+Show.person(g.answers).name+'</b></span>'+icon('arrow'),'profile');
+  return button('profile',avatar('switch1')+'<span>这局的小达 · <b>'+Show.person(g.answers).name+'</b></span>'+icon('arrow'),'profile');
 }
 function nextPerson(old=-1,remaining=[]){
   const bag=remaining.length?remaining.slice():Show.people.map((_,i)=>i);
@@ -1397,18 +1836,18 @@ function nextPerson(old=-1,remaining=[]){
 function consoleScene(){
   const later=frame.kind==='echo',s=g.answers,evidence=Show.proof(s)&&!later;
   const title=later?'这一次，他来决定':'封到哪一层？';
-  const mode=later?'麦壳 AI　·　2026':'千度科技　·　2015';
+  const mode=later?'A＋AI　·　2026':'千度科技　·　2015';
   const note=Show.recorded(s)?'A17 录音':s.meeting==='bot'?'代会录音':'PPT 原声';
   const action=later?button('next','看他怎么选'+icon('arrow'),'yellow watched'):
     button('apply',icon('stamp')+'签字执行','yellow','id="apply"');
   return '<section class="desk system">'+
-    '<div id="live">'+side([frame.art,later?'安全主管':frame.actor,later?'权限已移交给麦克斯。王总，请看大屏幕。':frame.text])+'</div>'+
+    '<div id="live">'+side([frame.art,later?'安全主管':frame.actor,later?'权限已移交给达外奥。王总，请看大屏幕。':frame.text])+'</div>'+
     '<div class="terminal"><div class="brand"><b>'+icon('lock')+mode+'</b><span>风险控制台</span></div>'+
     '<h2>'+title+'</h2><div class="metrics"><div>风险拦截<strong id="rate"></strong></div><div>误封人数<strong id="victims"></strong></div></div>'+
     '<div class="switchbox"><span id="target" aria-live="polite"></span>'+
     '<input id="scope" aria-label="封禁范围" type="range" step="1" min="0" max="4" value="0" '+(later?'disabled':'')+'>'+
     '<div class="ticks">'+(later?['违规','关联','企业','代理','整区']:['涉事','关联','部门','合作商','全停']).map((a,i)=>later?'<span>'+a+'</span>':button('step-'+i,a)).join('')+'</div></div>'+
-    (later?'<div class="traceFoot"><b>操作人　麦克斯</b><span id="watch">正在接管…</span></div>':
+    (later?'<div class="traceFoot"><b>操作人　达外奥</b><span id="watch">正在接管…</span></div>':
       evidence?'<div class="socket"><b id="token" class="tape">'+icon('call')+note+'</b>'+button('trace','拖到这里精准拦截','receiver','data-target="trace"')+'</div>':
       '<div class="traceFoot">'+icon('lock')+' 找不到原声记录，无法定位源头。</div>')+
     action+'</div></section>';
@@ -1461,10 +1900,11 @@ function bindConsole(){
   const target=frame.level, start=target===0?2:0;
   const finish=()=>{
     echoPlaying=false;draw(target,false);
-    change(['switch2','麦克斯',frame.text]);
+    change(['switch2','达外奥',frame.text]);
     $('#watch').textContent='已签发';
     $('.watched').innerHTML='回到那部手机'+icon('arrow');
     panel.classList.add('signed');
+    schedule();
   };
   draw(start,false);
   if(reduce()){finish();return}
@@ -1498,22 +1938,586 @@ function deedScene(){
 }
 </script>
   <script>'use strict';
+
+const Objectives = (() => {
+  const goals = ['成为小达公司的原始股东', '让贾总给我打工', '保住自己的账号'];
+  const labels = ['原始股东', '贾总入职', '账号可用'];
+  const dollars = value => '$' + value.toLocaleString('en-US');
+  const countDone = flags => flags.filter(Boolean).length;
+
+  // 只有已经放映到的场景才入账。回看、重选、刷新都从同一份剧本重算。
+  function yearAt(seen) {
+    if (seen.has('money') || seen.has('far')) return 2026;
+    if (seen.has('growing')) return 2019;
+    if (seen.has('empty')) return 2016;
+    if (seen.has('mirror')) return 2015;
+    return 2014;
+  }
+
+  // 回忆中看到的画面可以来自更早的年份，资产仍按主线当前时间计算。
+  function timeLabel(id, year) {
+    if (id === 'past') return '回忆 · 2014';
+    if (id === 'memory2' || id === 'motion') return '回忆 · 2015';
+    return '王总 · ' + year;
+  }
+
+  function account(s, seen, year) {
+    // 无抵押时，投出的一万美元已经转为创业股权，不重复计作存款。
+    const paidIn = !s.stock && s.letter === 'fund' && seen.has('pledge');
+    const cash = (Show.freeCash(s) - Number(paidIn)) * 10000;
+    // 剧本只给出十二年涨至千倍的终值。中间按持有年数等比插值。
+    const multiple = 1000 ** ((year - 2014) / 12);
+    const position = Math.round((s.stock || 0) * 10000 * multiple);
+    const stake = s.letter === 'partner' ? 50 : s.stake || 0;
+    const dividend = seen.has('payday') ? stake * 4300000 : 0;
+    return {cash, position, dividend, total: cash + position + dividend};
+  }
+
+  function relationship(s, seen) {
+    if (!seen.has('payreply')) return '初识';
+    // 终局规则会给未完成的会议和考核计入默认分。展示时只算已发生的事。
+    const promisePending = s.offer === 'lab' && !s.press;
+    const actual = {...s, meeting: s.meeting || 'bot', rating: s.rating || 'me'};
+    if (promisePending) delete actual.offer;
+    const score = Show.trust(actual) - (s.rating ? 0 : 2);
+    if (score >= 5) return '交心';
+    if (score >= 3 && s.credit !== 'me' && s.rating !== 'max') return '信任';
+    if (score > 0) return '认可';
+    if (score <= -3) return '寒心';
+    return score < 0 ? '戒备' : '观望';
+  }
+
+  // 海报只需要终局答案。游戏内另传已播场景，避免提前显示以后才发生的结果。
+  function results(s, seen) {
+    const reached = id => !seen || seen.has(id);
+    const investor = reached('growing') && Show.ally(s);
+    const wonBet = reached('move') && Show.wager(s) && Boolean(s.demo);
+    const hired = reached('lastlaugh') && Show.seat(s) && s.jia != null;
+    const settled = reached('reply') || reached('end');
+    const access = settled && !['repeat', 'spite', 'vip'].includes(Show.fate(s));
+    return [investor, wonBet || hired, access];
+  }
+
+  function state() {
+    const seen = new Set();
+    const answers = {person: g.answers.person};
+    for (let index = 0; index <= g.at; index++) {
+      const scene = reel[index];
+      seen.add(scene.id);
+      if (index < g.at && scene.key) answers[scene.key] = g.answers[scene.key];
+    }
+    const year = yearAt(seen);
+    const balance = account(answers, seen, year);
+    const relation = relationship(answers, seen);
+    const settled = seen.has('reply') || seen.has('end');
+    const flags = results(answers, seen);
+    return {year, balance, relation, flags, seen, answers, settled};
+  }
+
+  // 对白期间预告下一步，遇到具体操作时切成眼前要做的事。
+  const prompts = {
+    pay: '抢在隔壁之前签下小达',
+    offer: '拿出让小达留下的条件',
+    history: '给赌局加个彩头',
+    bet: '让贾总留下字据或录音',
+    stock: '拿多少存款买青芯？',
+    gpu: '给小达备足算力',
+    demo: '用三分钟赢下对赌',
+    press: '分配总部的广告指标',
+    meeting: '决定谁留下加班',
+    scope: '拦住骗子，少封好人',
+    rating: '决定谁来承担责任',
+    bonus: '给团队兑现承诺',
+    credit: '定下论文第一作者',
+    letter: '决定跟不跟小达走',
+    stake: '谈下创业股份',
+    jia: '给贾总开年薪',
+    vote: '投出董事会的一票'
+  };
+
+  function directive({seen, answers}) {
+    if (prompts[frame.key]) return prompts[frame.key];
+    if (frame.kind === 'deed') return '让贾总兑现赌约';
+    if (frame.kind === 'echo') return '看小达把开关推到哪儿';
+    if (frame.id === 'veto') return '想个办法留下小达';
+    if (seen.has('alarm')) return '争取保住自己的账号';
+    if (seen.has('jobhunt')) return '轮到你面试贾总';
+    if (seen.has('money') || seen.has('far')) return '回到当年被封的那一天';
+    if (seen.has('letterReply')) return Show.ally(answers) ? '拿下创业公司的股份' : '看看小达会走多远';
+    if (seen.has('silence')) return '听听小达为什么想走';
+    if (seen.has('empty')) return '留住小达的信任';
+    if (seen.has('manual')) return '别让团队散了心';
+    if (seen.has('target')) return '给这场事故一个交代';
+    if (seen.has('trace')) return '找出骗子，别误封好人';
+    if (seen.has('hike')) return '查出谁在冒用 AI';
+    if (seen.has('later')) return answers.meeting === 'max' ? '想想怎么补上这顿饭' : '守住团队的下班时间';
+    if (seen.has('clock')) return '帮小达赶上晚饭';
+    if (seen.has('mirror')) return '保住团队的研究时间';
+    if (seen.has('budget')) return Show.wager(answers) ? '让贾总兑现赌约' : '记住录音里的账号';
+    if (seen.has('board')) return '在董事会上赢过贾总';
+    if (seen.has('voice')) return '准备董事会演示';
+    if (frame.id === 'green') return '重生记忆 · 青芯会涨千倍';
+    if (seen.has('evidence')) return '九十天，让 AI 听懂人话';
+    return '保住实验室，赢下对赌';
+  }
+
+  function achievement({answers: s, seen}) {
+    switch (frame.id) {
+      case 'payreply':
+        if (s.offer === 'note') return '空白支票，换来优先投资权';
+        if (s.offer === 'lab') return '签下独立研究保证书';
+        return '小达签约了！下一个，贾总';
+      case 'photo': return '收好这张合照';
+      case 'evidence': return Show.wager(s) ? '对赌书到手，等他认输' : 'A17 录音已存，别删';
+      case 'order': return s.stock ? '青芯凭证已放入公文包' : '存款已留在账上';
+      case 'delivery': return s.gpu >= 100 ? '已解锁潜台词翻译' : '设备已签收';
+      case 'voice': return '听懂了！准备上台';
+      case 'ppt4': return Show.proof(s) && !Show.recorded(s) ? 'PPT 原声已存' : '';
+      case 'budget': return Show.promoted(s) ? '任命书到手，王副总好' : '实验室保住了';
+      case 'move': return '贾总进组！赌约兑现';
+      case 'later': return s.meeting === 'bot' && !Show.recorded(s) ? '代会录音已存' : '';
+      case 'recover': return '找到了！录音里有线索';
+      case 'target': return Show.exact(s) ? '骗子落网，零误封' : '';
+      case 'reward': return s.bonus === 'cash' ? '团队收到真金白银' : '';
+      case 'pledge': return s.stock ? '拿青芯作抵押，授信获批' : '';
+      case 'growing': return s.letter === 'partner' ? '共同创业，各持一半' : '拿下 ' + s.stake + '% 原始股';
+      case 'money': return s.stock ? '重生记忆兑现，青芯涨千倍' : '';
+      case 'lastlaugh': return !seen.has('move') ? '贾总来给你打工了' :
+        s.history === 'intern' ? '贾总转正，实习了十二年' : '又给贾总发了份合同';
+      case 'bought': return '千度到手，调取原始订单';
+      case 'payday': return '分红到账，试试账号';
+      default: return '';
+    }
+  }
+
+  function bar() {
+    if (frame.act === 0 || frame.kind === 'end') return '';
+    const data = state();
+    if (!data.seen.has('pay') || data.seen.has('restart')) return '';
+    const win = achievement(data);
+    const copy = win || directive(data);
+    const count = countDone(data.flags);
+    const segments = data.flags.map(done => '<i' + (done ? ' class="done"' : '') + '></i>').join('');
+    return button('objectives', `
+      <span class="objective-lead">
+        <span class="objective-meter">目标 ${count}/3<span aria-hidden="true">${segments}</span></span>
+        <strong>${win ? '✓ ' : ''}${copy}</strong>
+      </span>
+      <span class="objective-facts">
+        <span>${timeLabel(frame.id, data.year)}</span>
+        <span class="objective-wealth" data-dollars="${data.balance.total}">${dollars(data.balance.total)}</span>
+        <span>小达 <b>${data.relation}</b></span>
+      </span>
+      ${icon('arrow')}`,
+      'objective-bar' + (win ? ' earned' : ''), 'aria-haspopup="dialog" title="查看本局目标和资产"');
+  }
+
+  function summary() {
+    const {flags} = state();
+    const results = labels.map((label, index) => flags[index] ?
+      '<span class="done">✓ ' + label + '</span>' : '<span>× ' + label + '</span>');
+    return button('objectives', '<b>目标 ' + countDone(flags) + '/3</b>' + results.join('') + icon('arrow'),
+      'objective-result', 'aria-haspopup="dialog" title="查看本局结算"');
+  }
+
+  function details({answers: s, flags, settled, seen, year}) {
+    const investor = flags[0] ? (s.letter === 'partner' ? '你和小达共同创业，各持一半。' : '第一轮投资拿下 ' + s.stake + '% 的股份。') :
+      s.letter === 'leave' || s.letter === 'stay' ? '那封辞职信上，你错过了和他一起创业的机会。' :
+      s.letter === 'partner' ? '两封辞职信，一个信封。你们准备一起创业了。' :
+      s.letter === 'fund' ? '小达答应让你投第一笔钱，接下来谈股份。' :
+      '在他离开千度时，投第一笔钱，或让他愿意带你一起创业。';
+    const rival = seen.has('lastlaugh') ? (seen.has('move') && s.history === 'intern'
+      ? '贾总从你组里的实习生，变成了你亲自开价的正式员工。' : '十二年后，他的薪水终于由你来定。') :
+      seen.has('move') ? (s.history === 'intern' ? '贾总认赌服输，做了你组里的实习生。' : '赢下赌约，贾总改向你汇报。') :
+      s.stake === 5 ? '当年他没签字。后来你只拿了 5% 的股份，人事任命也轮不到你。' :
+      s.letter === 'leave' || s.letter === 'stay' ? '赌约上缺了他的签名，你也没进小达公司的董事会。' :
+      Show.seat(s) ? '你有董事席位，有权决定要不要招他。' :
+      s.bet === 'tape' ? '当年只留了录音。拿到董事席位，还有一次面试他的机会。' :
+      '让贾总在赌约上签字，再到董事会上赢过他。';
+    const access = settled ? (flags[2] ? Show.ending(s).status + '。' : Show.ending(s).answer) :
+      year === 2026 ? '又到了被封号这一天。用你的老账号试一次。' :
+      s.scope != null ? '你当年选了“' + Show.scopes[s.scope].label + '”。小达记住了你推开关的位置。' :
+      '你怎么处理误封，小达会记得。到了 2026 年，再用自己的账号试一次。';
+    return [investor, rival, access];
+  }
+
+  function open() {
+    const data = state();
+    const {flags, balance, year, relation, settled} = data;
+    const notes = details(data);
+    const {letter, stake, vote} = data.answers;
+    const missed = letter === 'stay' || letter === 'leave';
+    const closed = [missed, missed || stake === 5, false];
+    const rows = goals.map((goal, i) => {
+      const tag = flags[i] ? '达成' : settled || closed[i] ? '未达成' : '进行中';
+      return `<li><div><b>${goal}</b><span class="${flags[i] ? 'done' : ''}">${tag}</span></div><p>${notes[i]}</p></li>`;
+    }).join('');
+    const hint = !settled ? directive(data) : flags.every(Boolean) ? '这辈子，三件事都办成了！' : '三项里，你最想改写哪一项？';
+    const money = [
+      ['现金', balance.cash], ['青芯市值', balance.position], ['已收分红', balance.dividend]
+    ].map(([label, value]) => '<div>' + label + '<b>' + dollars(value) + '</b></div>').join('');
+    modal('重生目标　' + countDone(flags) + ' / 3', `<div class="scroll objective-detail">
+      <div class="objective-next">${icon('arrow')}${hint}</div>
+      <ul>${rows}</ul>
+      <div class="objective-ledger">
+        <div><strong>${year} · 王总</strong><strong>小达对你 · ${relation}</strong></div>
+        <div>个人资产<b>${dollars(balance.total)}</b></div>
+        ${money}
+      </div>
+      <small>美元计价。青芯按十二年涨至千倍等比估算，创业股权只计到账分红。${vote === 'appeal' ? '本季分红全部用于人工复核。' : ''}</small>
+      ${button('history', icon('undo') + '回到之前的决定', 'secondary')}
+    </div>`);
+  }
+
+  let last;
+  function bind() {
+    const amount = $('.objective-wealth');
+    const previous = last;
+    if (!amount) { last = null; return; }
+    const target = Number(amount.dataset.dollars);
+    last = {at: g.at, total: target};
+    if (!previous || target === previous.total || previous.at >= g.at || reduce()) return;
+    const start = performance.now();
+    amount.classList.add(target > previous.total ? 'rose' : 'fell');
+    function tick(now) {
+      if (!amount.isConnected) return;
+      const progress = Math.min(1, Math.max(0, (now - start) / 800));
+      const remaining = (1 - progress) ** 3;
+      amount.textContent = dollars(Math.round(target + (previous.total - target) * remaining));
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  return {goals, results, bar, summary, open, bind};
+})();
+</script>
+  <script>'use strict';
+const Opening=(()=>{
+  function wordmark(mode) {
+    const bad=mode==='divide'||mode==='waiting';
+    const label=bad?'A÷AI':'A＋AI';
+    return `<span class="brandword ${mode}" role="img" aria-label="${label}">A<i aria-hidden="true"><b></b><b></b></i>AI</span>`;
+  }
+  function paywall(again) {
+    return `<div class="product">
+      <div class="appname">${wordmark(again?'waiting':'plus')}</div>
+      <div class="plan"><div><b>超级会员</b><em>MAX</em></div>
+        <strong><small>$</small>200<span> / 月</span></strong>
+        <p>为人类智能做加法。</p>
+      </div>
+      <div class="perks"><b>✓　智能简历优化</b><b>✓　模拟高管面试</b><b>✓　全天候人工客服</b></div>
+    </div>`;
+  }
+  function receipt(denied,first) {
+    const end=Show.ending(g.answers);
+    const headline=first?'账号已被永久封禁':end.status;
+    const answer=first?'当前地区暂不支持此服务。<br>风控案号 · A17':end.answer;
+    return `<div class="notice ${denied?'oops':''}">
+      ${wordmark(denied?'divide':'restore')}
+      <div class="status">${first?'扣款成功　− $200.00':'支付请求　$200.00'}</div>
+      <div class="notify-icon">${denied?icon('lock'):symbol()}</div>
+      <h2>${headline}</h2><p>${answer}</p>
+    </div>`;
+  }
+  function bulletin(){
+    return `<div class="feed">
+      <strong>热搜第一　<span>爆</span></strong>
+      <div class="lead">${art('origin0')}<b>万亿美元 AI 公司创始人<br>达外奥曾在千度工作</b></div>
+      <p><b>打工皇帝</b>　两百美元，体验了一秒人工智能。</p>
+      <p><b>算了吧</b>　它甚至知道我是哪里人。</p>
+      <p><b>老金</b>　当年招他的人出来走两步。</p>
+    </div>`;
+  }
+  function phone(){
+    const {id,text,actor}=frame;
+    const first=id==='subscribe', again=id==='again', paying=first||again;
+    const blocked=id==='ban'||(id==='reply'&&frame.actor==='A÷AI');
+    let content,title,caption=text,artwork=frame.art,role=actor;
+    switch(id){
+      case 'subscribe':
+        title='被裁第一天，<br><span>花钱找工作。</span>';content=paywall(false);
+        break;
+      case 'again':
+        title='还是这部手机，<br><span>还是两百美元。</span>';content=paywall(true);
+        break;
+      case 'ban':
+        title='给智能做加法，<br><span>把我除掉了？</span>';content=receipt(true,true);
+        caption='客服说，想退款先登录。想登录，先解封。';break;
+      case 'feed':
+        title='他在千度到底<br><span>经历了什么？</span>';content=bulletin();
+        role='达外奥 · 采访片段';artwork='switch2';caption='“在千度，我学会了怎么管理一家公司。”';break;
+      case 'reply':
+        title=blocked?'十二年后，<br><span>我又被除了。</span>':'这一次，<br><span>它把我加回来了。</span>';
+        content=receipt(blocked,false);role='王总';
+        caption=frame.callback||(blocked?'当年，按下那个按钮的人是我。':'小达，我听见了。');break;
+      case 'advert':
+        title='马上就好，<br><span>只差一个广告。</span>';
+        content=`<div class="advert">${art('extra1')}<h2>先买包子，后提问</h2><b>点击小叉，跳过广告</b>${button('dodge','×','dodge','aria-label="关闭广告"')}</div>`;break;
+    }
+    const action=paying||id==='advert'
+      ?button('next',frame.button+icon('arrow'),'phoneBtn')
+      :'<div class="phoneNext">'+(id==='ban'?'刚刚 · 冲上热搜':id==='feed'?'收到一张老照片':'查看后续')+icon('arrow')+'</div>';
+    return `<section class="phoneset opener ${paying?'orderpay':''}">
+      <div class="headline">
+        <div class="keyart">${art(artwork)}<div class="location">${first?'2026 年 6 月　·　东大':id==='feed'?'正在热议':again||id==='reply'?'2026 年 6 月　·　重来一次':'21:01　·　支付完成'}</div></div>
+        <div class="heroWords"><h1>${title}</h1>
+        <div class="heroLine"><strong>${role}</strong><p>${caption}</p></div></div>
+      </div>
+      <div class="device ${paying?'sub':''}">${topPhone()}${content}${action}
+        <small class="fiction">${first?'点击开始剧情 · 不会真实扣款':'虚构剧情 · 模拟支付 · 不会真实扣款'}</small>
+      </div>
+    </section>`;
+  }
+  function photo(){
+    return `<section class="photograph oldShot">
+      <div class="polaroid">${art(frame.art)}<b>2014.06　千度硅谷实验室</b></div>
+      <div class="quote"><small>老金发来一张照片</small>
+      <h1>等等，<br>这小子是<span>我招的！</span></h1>
+      <p>当年我给他发了第一份工资。<br>今天他把我的账号封了。</p></div>
+    </section>`;
+  }
+  function archive(){
+    return `<section class="archiveDeck">
+      <div class="flashback">
+        <div class="memoryPic">${art(frame.art)}</div>
+        <h1>两百美元退不了，<br><span>录用能撤回吗？</span></h1>
+      </div>
+      <div class="paper dossier">
+        <div class="tag"><strong>千度科技</strong><span>人事审批存档</span></div>
+        <div class="personRow">${avatar('crew3')}<div><h2>达外奥</h2>初级研究员</div><em>已录用</em></div>
+        <dl><dt>期望年薪</dt><dd>$150,000</dd><dt>审批人</dt><dd>王总（你）</dd><dt>签字日期</dt><dd>2014 年 6 月 16 日</dd></dl>
+        <div class="tooLate">已超过可撤回时间 <b>4,383</b> 天</div>
+        <button id="rewindHold" type="button" class="primary" aria-label="长按强制撤回十二年"><i></i><span>${icon('again')} 长按强制撤回十二年</span></button>
+        <div id="holdHint" role="status">按住约 2 秒，松手取消</div>
+      </div>
+    </section>`;
+  }
+  function arrival(){
+    return `<section class="arrival">
+      <div class="timeArt">${art(frame.art)}<span class="dateStamp">2014</span></div>
+      <div class="arrivalWords"><small>十二年前 · 丑国硅谷</small><h1>我重生了？！</h1>
+        <div class="jobchange">失业的前高管 ${icon('arrow')} <b>千度实验室负责人</b></div>
+        <p><b>HR</b>　${frame.text}</p>
+        <p><b>王总</b>　${frame.question}</p></div>
+    </section>`;
+  }
+  function candidate(){
+    return `<section class="desk futureKid">
+      <div id="live">${side([frame.art,frame.actor,frame.text])}</div>
+      <div class="scout"><small>重生记忆 · 十二年后</small>
+        <h1>万亿 AI 公司<br><span>创始人</span></h1>
+        <div class="debt">此刻净资产 <strong>−$32,000</strong></div>
+        <p>眼下，他只想要一份工作。</p>
+      </div></section>`;
+  }
+  function mission(){
+    const goals=Objectives.goals.map((goal,i)=>'<li>'+icon(['chart','case','lock'][i])+' '+goal+'</li>').join('');
+    return `<section class="desk comeback">
+      <div class="keyart">${art(frame.art)}<h1><small>重生 2014</small>我是 AI 教父的老板</h1></div>
+      <div class="vow"><p>${frame.text}</p>
+        <h2>这辈子，办三件事</h2><ul>${goals}</ul></div>
+    </section>`;
+  }
+  function scene(){
+    const layouts={phone,photo,archive,arrival,candidate,mission};
+    const content=layouts[frame.kind]();
+    return passive(frame)?'<div class="autoPage" role="button" tabindex="0" aria-label="下一幕">'+content+'<div class="progress"><i></i></div></div>':content;
+  }
+
+  // 只使用本作现有音乐。解码失败或音源还没下载时由倒带音效伴随长按。
+  let context,reverseClip,playing,prepared=false;
+  async function prepareRewind(){
+    if(prepared||g.muted||!window.AudioContext||location.protocol==='file:'&&!embedded)return;
+    prepared=true;
+    try{
+      context=new AudioContext();
+      const response=await fetch(clip('music').src,{cache:'force-cache'});
+      const full=await context.decodeAudioData(await response.arrayBuffer());
+      const count=Math.min(full.length,Math.round(2.1*full.sampleRate));
+      reverseClip=context.createBuffer(full.numberOfChannels,count,full.sampleRate);
+      for(let i=0;i<full.numberOfChannels;i++){
+        reverseClip.copyToChannel(full.getChannelData(i).slice(0,count).reverse(),i);
+      }
+    }catch{reverseClip=null}
+  }
+  function quiet(){
+    if(playing){playing.stop();playing.disconnect();playing=null}
+    if(audio.music)audio.music.volume=levels.music;
+  }
+  function reverse(){
+    if(g.muted)return;
+    snd('rewind');
+    if(audio.music)audio.music.volume=.025;
+    if(!reverseClip)return;
+    context.resume().catch(()=>{});
+    playing=context.createBufferSource();
+    playing.buffer=reverseClip;
+    const gain=context.createGain();
+    gain.gain.value=levels.music;
+    playing.connect(gain).connect(context.destination);
+    playing.start();
+  }
+
+  let running=null;
+  function cancel(){
+    if(!running)return;
+    cancelAnimationFrame(running.animation);
+    running=null;
+    $('.jumpLayer')?.remove();
+    quiet();
+    audio.rewind?.pause();
+    const hint=$('#holdHint');
+    if(hint)hint.textContent='还差一点！按住不松手，直到 2014 年';
+  }
+  function rewind(){
+    if(pop.open||document.hidden||frame.kind!=='archive'||running)return;
+    const overlay=document.createElement('div');
+    overlay.className='jumpLayer';
+    overlay.innerHTML=`<div class="jumpStage">
+      <div class="backScene">${art('travel0')}${art('travel1')}${art('travel2')}</div>
+      <div class="speedLines"></div>
+      <div class="jumpInfo">
+        <span class="timeYear">2026</span>
+        <span class="jumpStatus">正在撤回录用记录</span>
+        <div class="meter"><i></i></div>
+        <small>继续按住</small>
+      </div>
+      <div class="marketReplay"><b>青芯</b> <span>$1,000</span> <i>↘</i></div>
+    </div>`;
+    app.append(overlay);
+    const year=$('.timeYear',overlay),status=$('.jumpStatus',overlay),price=$('.marketReplay span',overlay);
+    const slides=all('.backScene .panel',overlay);
+    const start=performance.now();
+    const duration=reduce()?1200:1950;
+    let last=-1;
+    reverse();
+    function cycle(now){
+      if(!running)return;
+      const fraction=Math.min(1,Math.max(0,(now-start)/duration));
+      const step=Math.floor(fraction*12);
+      if(step!==last){
+        last=step;
+        year.textContent=String(2026-step);
+        price.textContent='$'+Math.round(1000**(1-fraction)).toLocaleString('en-US');
+        const idx=step<3?0:step<10?1:2;
+        slides.forEach((el,index)=>el.hidden=index!==idx);
+        status.textContent=['失业记录撤回中','发际线恢复中','啤酒肚已撤回','千度工牌已生效'][Math.min(3,Math.floor(step/3))];
+        if(!reduce())tick();
+      }
+      overlay.style.setProperty('--rewound',fraction);
+      if(fraction===1){
+        cancel();
+        if(!reduce()&&navigator.vibrate)navigator.vibrate([35,30,70]);
+        g.seen[mark(frame)]=1;
+        g.at++;exitPause=false;render();
+        return;
+      }
+      running.animation=requestAnimationFrame(cycle);
+    }
+    running={animation:requestAnimationFrame(cycle)};
+  }
+  function keyboard(event){
+    if(event.repeat)return;
+    event.preventDefault();
+    rewind();
+  }
+  function wireRewind(){
+    const button=$('#rewindHold');
+    // 长按结束时原按钮已被替换，阻止移动浏览器把松手合成为下一幕的点击。
+    button.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+    button.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      rewind();
+    };
+    button.onpointerup=button.onpointercancel=button.onlostpointercapture=cancel;
+    button.oncontextmenu=e=>e.preventDefault();
+    button.onkeydown=e=>{if(e.key===' '||e.key==='Enter')keyboard(e)};
+    document.onkeyup=e=>{if(e.key===' '||e.key==='Enter')cancel()};
+  }
+  // 只预取紧邻场景的小图。媒体慢时先让文字与操作可用。
+  const requested=new Set();
+  function prefetch(code){
+    const url=previews[code]||panels[code.slice(0,-1)]||sheets[code.slice(0,-1)];
+    if(!url||url.startsWith('data:')||requested.has(url))return;
+    requested.add(url);
+    const image=new Image();
+    image.fetchPriority='low';
+    image.src=url;
+  }
+  function bind(){
+    const stage=$('.autoPage');
+    if(stage){
+      let pressed=false;
+      stage.onpointerdown=()=>{pressed=true};
+      stage.onclick=e=>{if(pressed||!e.detail)next()};
+      stage.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();e.stopPropagation();if(!e.repeat)next();
+        }
+      };
+    }
+    if(frame.kind==='archive')wireRewind();
+    if(frame.id==='feed')prepareRewind();
+    const travelSoon=frame.id==='photograph'||frame.id==='withdraw';
+    if(travelSoon){
+      prefetch('travel1');prefetch('travel2');prefetch('crew3');
+    }
+    if(frame.id==='ban')prefetch('switch2');
+    if(frame.id==='feed')prefetch('life1');
+    if(frame.id==='who'){prefetch('travel3');prefetch('offers1')}
+    const nextScene=reel[g.at+1];
+    if(nextScene&&frame.id!=='subscribe'&&!frame.key)prefetch(nextScene.art);
+    if(frame.id==='subscribe'){
+      const first=$('.keyart img');
+      if(first)first.addEventListener('load',()=>prefetch('life0'),{once:true});
+    }
+  }
+  return {scene,bind,keyboard,cancel,quiet};
+})();
+</script>
+  <script>'use strict';
 const $=(q,root=document)=>root.querySelector(q),all=(q,root=document)=>Array.from(root.querySelectorAll(q));
 const app=$('#theatre'),pop=$('#popup'),fx=$('#effects');
 const embedded={"fail":"assets/fail-a12a6834debc.mp3","horse":"assets/horse-2c4458b161b4.mp3","music":"assets/music-3f774db1d190.mp3","notify":"assets/notify-d961e2245381.mp3","paper":"assets/paper-c30714635a8c.mp3","rewind":"assets/rewind-7fb104accb52.mp3","stamp":"assets/stamp-de583727a778.mp3","win":"assets/win-1014a16ad8a8.mp3","call":"assets/call-a537f3ed06c3.mp3","gpu":"assets/gpu-38dfd16ab5b2.mp3","jackpot":"assets/jackpot-ccf3ba13fd35.mp3","puff":"assets/puff-3c85fdd1fe05.mp3","rip":"assets/rip-de84ad61bea6.mp3","tick":"assets/tick-b0e186743c8f.mp3","cheer":"assets/cheer-7c6c4c35dc8b.mp3","drive":"assets/drive-2af33980ab34.mp3","night":"assets/night-bec9f34921fd.mp3","room":"assets/room-87d01f6603b2.mp3"};
+const previews={"origin0":"assets/shot-origin0-25654d40758b.webp","origin1":"assets/shot-origin1-2f83d7116e14.webp","origin2":"assets/shot-origin2-04d67a99f517.webp","origin3":"assets/shot-origin3-107d15cfb580.webp","offers1":"assets/shot-offers1-8ccdbd04ae04.webp","cast4":"assets/shot-cast4-51216212973d.webp","switch2":"assets/shot-switch2-2934150a5893.webp","scenes0":"assets/shot-scenes0-0ca5ca1b293e.webp","life0":"assets/shot-life0-436c073696b9.webp","life1":"assets/shot-life1-537919124fc1.webp","crew3":"assets/shot-crew3-45f978f1b846.webp","travel0":"assets/shot-travel0-ab8979f05086.webp","travel1":"assets/shot-travel1-b093a6ec9bba.webp","travel2":"assets/shot-travel2-19bc83d718d8.webp","travel3":"assets/shot-travel3-9ef916dd83d7.webp"};
 const levels={music:.235,night:.36,drive:.27,room:.49,cheer:.61,stamp:.76,rewind:.56,fail:.72,notify:.53,horse:.6,paper:.52,win:.73,tick:.55,jackpot:.77,gpu:.68,rip:.86,call:.5,puff:.67};
-const audio={},cache={},key='qiandu-control-2015-v4';
+const audio={},cache={},key='qiandu-reborn-2014-v5';
 const start=(old,deck)=>{
   const draw=nextPerson(old,deck);
   return {at:0,answers:{person:draw.person},deck:draw.bag,muted:false,auto:true,seen:{},season:0,chat:[]};
 };
+// 已读标记包含对白原文。只更新游戏生成的文字，保留玩家自己写的问题。
+function updateSavedNames(old){
+  const rename=text=>text.replaceAll('麦克斯','达外奥').replaceAll('小麦','小达');
+  old.seen=Object.fromEntries(Object.entries(old.seen||{}).map(([mark,value])=>[rename(mark),value]));
+  for(const entry of old.chat||[]){
+    if(entry.q==='小麦怎么想的？')entry.q='小达怎么想的？';
+    entry.a=rename(entry.a);
+  }
+  return old;
+}
+function previousEdition(){
+  try {
+    const old=JSON.parse(localStorage.getItem('qiandu-control-2015-v4'));
+    // V4 的开头有 17 幕。首次报价后的场次顺序兼容。
+    if(!old||!Number.isInteger(old.at)||old.at<17||!Show.people[old.answers.person])return null;
+    const story=Show.plan(old.answers,old.season);
+    old.at=story.findIndex(scene=>scene.id==='pay')+old.at-17;
+    if(!story[old.at])return null;
+    old.chat=[];
+    return updateSavedNames(old);
+  }catch{return null}
+}
 function restore(){
   try{
     const old=JSON.parse(localStorage.getItem(key));
-    if(old&&old.seen&&old.answers&&Show.people[old.answers.person]&&Show.plan(old.answers,old.season)[old.at])return old;
+    if(old&&old.seen&&old.answers&&Show.people[old.answers.person]&&Show.plan(old.answers,old.season)[old.at])return updateSavedNames(old);
   }catch{}
   return start();
 }
+const previous=previousEdition();
 let g=restore(),reel,frame,active=false,loop='',advanceTimer,toastTimer,duckTimer,hold,gesture,objectURL,exitPause=false;
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{notify('浏览器无法保存进度，本页仍可继续')}}
@@ -1558,15 +2562,18 @@ document.addEventListener('pointerdown',unlock,true);
 document.addEventListener('pointerup',unlock,true);
 document.addEventListener('keydown',unlock,true);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){cancelGesture();silence();stopTimer()}else{theme();schedule()}
+  if(document.hidden){Opening.cancel();cancelGesture();silence();stopTimer()}else{theme();schedule()}
 });
-window.addEventListener('blur',()=>cancelGesture());
+window.addEventListener('blur',()=>{Opening.cancel();cancelGesture()});
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const button=(cmd,title,cls='',attrs='')=>`<button type="button" data-go="${cmd}" class="${cls}" ${attrs}>${title}</button>`;
 const tool=(cmd,title,n,cls='')=>button(cmd,icon(n),'tool '+cls,`title="${title}" aria-label="${title}"`);
 function art(code,cls=''){
   const id=code.slice(0,-1),k=Number(code.at(-1)),n=panels[id]?2:3;
+  if(previews[code]){
+    return `<span aria-hidden="true" class="panel ${n===2?'wide':'square'} ${cls}" data-art="${code}"><img alt="" draggable="false" src="${previews[code]}" style="width:100%;height:100%;left:0;top:0"></span>`;
+  }
   const source=panels[id]||sheets[id];
   if(!cache[id]&&!source.startsWith('data:'))cache[id]=source;
   if(!cache[id]){
@@ -1577,15 +2584,12 @@ function art(code,cls=''){
 }
 const openingAvatar="assets/opening-portrait-9a747cb7f389.webp";
 function avatar(code){
-  if(openingAvatar&&frame.id==='subscribe'&&code==='work2'){
+  if(openingAvatar&&code==='work2'){
     return `<span class="avatar"><img class="openingPortrait" src="${openingAvatar}" width="256" height="256" alt="" fetchpriority="high" decoding="async"></span>`;
   }
   return `<span class="avatar">${art(code)}</span>`;
 }
-const logo=`<div class="logo">他在<span>千度</span>经历了啥<i>?</i></div>`;
-function tab(){
-  return ['2026　东大','2014　硅谷','2014　实验室','2014　董事会','2015 — 16　千度','2016　深夜','2016 — 26','2026　东大'][frame.act];
-}
+const logo=`<div class="logo">他在<span>千度</span>到底经历了什么<i>?</i></div>`;
 function topBar(){
   return `<header>${logo}
     <div class="chapter"><b>${String(frame.act+1).padStart(2,'0')}</b> ${Show.acts[frame.act]}</div>
@@ -1600,87 +2604,34 @@ const symbol=()=>`<svg viewBox="0 0 80 72" class="robot" aria-hidden="true">
   <path stroke="#88ffe8" d="M26 33v10m28-10v10" stroke-width="7" stroke-linecap="round"/><path d="M35 43q5 6 10 0" stroke="#b6fff0" fill="none" stroke-width="3" stroke-linecap="round"/>
   <path stroke="#161728" d="M40 12V6" stroke-width="4"/><circle fill="#ff673e" stroke="#161728" stroke-width="3" cx="40" cy="5" r="4"/></svg>`;
 function topPhone(){
-  return `<div class="topPhone"><strong>09:01</strong><span></span><b>5G ▰</b></div>`;
-}
-function phoneScene(){
-  const {id,button:label,text,actor}=frame;
-  const end=Show.ending(g.answers);
-  const blocked=['repeat','spite','vip'].includes(Show.fate(g.answers));
-  const pay=id==='subscribe'||id==='again',reply=id==='reply';
-  const notices={
-    ban:['扣款成功　− $200.00','账号已被永久封禁','当前地区暂不支持这项服务。<br>风控案号 · A17'],
-    login:['退款申请','请先登录账号','仅本人登录后，才能发起退款。'],
-    service:['登录失败','账号已被永久封禁','如有疑问，请联系在线客服。'],
-    bot:['人工客服已接入','请开通超级会员','您所在的地区暂不支持 AI 客服。'],
-    reply:['支付请求　$200.00',end.status,end.answer]
-  };
-  let content;
-  if(pay)content=`<div class="product">
-     <div class="appname">${symbol()}麦壳 AI</div>
-     <div class="plan"><div><b>超级会员</b><em>MAX</em></div>
-     <strong><small>$</small>200<span> / 月</span></strong>
-     <p>让 AI 替你加班。</p></div>
-     <div class="perks"><b>✓　最强推理模型</b><b>✓　不限量智能助手</b><b>✓　24 小时人工客服</b></div>
-  </div>`;
-  else if(id==='feed')content=`<div class="feed">
-    <strong>热搜榜　<span>1　爆</span></strong>
-    <div class="lead">${art('origin0')}<b>麦壳 AI 创始人宣布<br>继续限制东大用户</b></div>
-    <p><b>打工皇帝</b>　听说他以前在千度工作过？</p>
-    <p><b>吃瓜的老金</b>　当年招他的人出来走两步。</p>
-    <div class="post">${avatar('origin1')}<span>我这儿有老照片，左边是小麦，右边那位谁认识？</span></div>
-  </div>`;
-  else if(id==='advert')content=`<div class="advert">${art('extra1')}<h2>先看房，后提问</h2><b>点击小叉，跳过广告</b>${button('dodge','×','dodge','aria-label="关闭广告"')}</div>`;
-  else{
-    const [tag,title,description]=notices[id];
-    const alert=!reply||['repeat','spite','vip'].includes(Show.fate(g.answers));
-    content=`<div class="notice ${alert?'oops':''}"><div class="status">${tag}</div>
-     <div class="notify-icon">${alert?icon(id==='login'?'undo':id==='bot'?'phone':'lock'):symbol()}</div>
-     <h2>${title}</h2><p>${description}</p></div>`;
-  }
-  return `<section class="phoneset ${pay?'orderpay':''}">
-    <div class="headline">
-      <div class="city">${id==='again'||reply?'又是那天':'故事开始'}　／　2026 · 东大</div>
-      <h1>${pay?'两百美元，<br>买个<span>准点下班。</span>':id==='feed'?'他在千度<br><span>经历了啥？</span>':reply?(blocked?'十二年后，<br><span>门还是关着。</span>':'十二年后，<br><span>它开口了。</span>'):id==='bot'?'终于转到<br><span>人工了？</span>':id==='advert'?'请先观看<br><span>三十秒广告。</span>':'刚扣完钱，<br><span>就封号了？</span>'}</h1>
-      <div class="aside">${avatar(id==='subscribe'?'work2':reply?'origin0':frame.art)}<div><b>${reply?'王总':actor}</b><p>${reply?(blocked?'十二年前，按按钮的那个人是我。':'这一次，能听到它的第一句话了。'):text}</p></div></div>
-    </div>
-    <div class="device ${pay?'sub':''}">${topPhone()}${content}
-      ${button('next',label+icon('arrow'),'phoneBtn')}
-      <small class="fiction">剧情模拟 · 虚构人物与公司 · 不会真实扣款</small>
-    </div>
-  </section>`;
+  return `<div class="topPhone"><strong>21:01</strong><span></span><b>5G ▰</b></div>`;
 }
 function artFrame(code,cls=''){
   return `<div class="imagebox ${cls}">${art(code)}</div>`;
 }
 function filmScene(){
   const {id,actor,text,art:code,hit}=frame;
-  const sceneKey=['year','recognize','truth','budget','voice','money','lastlaugh','bought'].includes(id);
-  return `<button type="button" class="film ${sceneKey?'splash':''} ${panels[code]?'':'narrow'}" data-go="next" aria-label="下一句">
+  const sceneKey=['truth','budget','voice','money','lastlaugh','bought','payreply','move','target'].includes(id);
+  return `<button type="button" class="film ${sceneKey?'splash':''} ${panels[code.slice(0,-1)]?'':'narrow'}" data-go="next" aria-label="下一句">
     <span class="cell">${art(code)}${hit?`<em class="hit">${hit}</em>`:''}</span>
     <span class="subtitle"><b>${actor}</b><span>${text}</span>${icon('play')}</span>
     <span class="progress"><i></i></span>
   </button>`;
 }
-function photoScene(){
-  return `<section class="photograph">
-    <div class="polaroid">${art('origin1')}<b>2014.06　千度硅谷实验室</b></div>
-    <div class="quote"><small>从左至右　／　麦克斯、王总</small><h1>旁边那个人…<br><span>是我？！</span></h1><p>我记起来了。当年，就是我签的录用通知。</p>
-    ${button('next','翻到照片背面'+icon('arrow'),'primary')}</div></section>`;
-}
 const payTones=[
- ['raise0','小麦','三千美元……您是按天算的吗？'],
- ['reactions0','小麦','五万？那我能把睡袋放在工位底下吗？'],
- ['raise1','小麦','隔壁开了十五万。您这里，能让我自己选课题吗？'],
- ['raise2','罗姐','五十万？签完只剩三十万买设备。'],
- ['raise2','小麦','一百万？老金好像要把门锁了。'],
- ['raise3','小麦','一千万？快看，财务端着灭火器过来了。'],
- ['raise3','老金','一个亿？王总，您把工号也输进去了吗？']
+ ['offers0','小达','三千美元……您是按天算的吗？'],
+ ['reactions0','小达','五万？那我能把睡袋放在工位底下吗？'],
+ ['offers1','小达','隔壁开了十五万。您这里，能让我自己选课题吗？'],
+ ['offers2','财务 · 老金','五十万？签完只剩三十万买设备。'],
+ ['offers2','小达','一百万？老金好像要把门锁了。'],
+ ['offers3','小达','一千万？快看，财务端着灭火器过来了。'],
+ ['offers3','财务 · 老金','一个亿？王总，您把工号也输进去了吗？']
 ];
 const jiaTones=[
- ['reactions4','贾总','您说的三千，是要我每个月倒贴给公司？'],
+ ['reactions4','贾总','您说的三千，是我每年倒贴给公司？'],
  ['reactions4','贾总','三千我也能接受。等会儿，您说这是年薪？'],
- ['cast4','贾总','十五万？我怎么觉得这数字有点耳熟……'],
- ['cast4','贾总','五百万。我可以把当年四十八页的报告再给您讲一遍。'],
+ ['return2','贾总','十五万？我怎么觉得这数字有点耳熟……'],
+ ['return2','贾总','五百万。我可以把当年四十八页的报告再给您讲一遍。'],
  ['reactions4','贾总','一个亿？您先别动。我拿手机录一下！']
 ];
 function side(talk){
@@ -1692,7 +2643,7 @@ function contract(){
   const j=topic==='jia';
   const mood=kind==='salary'?(j?jiaTones[3]:payTones[2]):[face,actor,text];
   let body='';
-  if(kind==='salary')body=`<div class="hint">拖动工资条　／　美元 · 年薪</div>
+  if(kind==='salary')body=`<div class="hint">拖动工资条 · 美元年薪${j?'':'　／　财务审核人 · 老金'}</div>
     <div class="readout" id="wage">$${j?Show.bid[3]:Show.pay[2]}</div>
     <input type="range" id="salary" min="0" max="${j?4:6}" value="${j?3:2}" step="1" aria-label="拖动年薪" />
     <div class="poles">${button('low',j?'倒贴上班':'三千美元')}${button('top',icon('crown')+'拉满一亿')}</div>
@@ -1712,14 +2663,14 @@ function contract(){
   return `<section class="desk">
     <div id="live">${side(mood)}</div>
     <div class="paper"><div class="tag"><strong>${['stock','jia','stake','vote'].includes(topic)?'王总亲启':'千度科技'}</strong><span>${Show.labels[topic]}</span></div>
-    <h2>${title}</h2>${body}</div>
+    ${topic==='stock'?'<div class="memoryFlash">'+icon('chart')+' 重生记忆 · 2026 年股价翻了 1,000 倍</div>':''}<h2>${title}</h2>${body}</div>
   </section>`;
 }
 function endScene(){
   const s=g.answers,e=Show.ending(s);
   return `<section class="finish">
     ${artFrame(e.art,'finalPic')}
-    <div class="ending"><small>2014 — 2026　／　我的十二年</small><h1>${e.title}</h1><p>${e.line}</p>${profileButton()}
+    <div class="ending"><small>2014 — 2026　／　我的十二年</small><h1>${e.title}</h1><p>${e.line}</p>${Objectives.summary()}${profileButton()}
       ${button('chat',icon('phone')+'和我养出的 AI 聊聊','primary')}
       <div class="pair">${button('share',icon('save')+'晒结局','secondary')}${button('restart',icon('again')+'再重生','yellow')}</div>
     </div></section>`;
@@ -1729,36 +2680,61 @@ function stopTimer(){
   clearTimeout(advanceTimer);
   $('.progress i')?.getAnimations().forEach(a=>a.cancel());
 }
+function passive(scene) {
+  return scene.kind==='line'||!!scene.ms||scene.kind==='echo';
+}
 function schedule(){
   stopTimer();
-  if(!active||document.hidden||pop.open||exitPause||!g.auto||frame.kind!=='line')return;
-  const duration=Math.max(3000,Math.min(10000,1400+frame.text.length*144+(frame.hit?420:0)));
+  if(document.hidden||pop.open||exitPause||!g.auto||!passive(frame)||echoPlaying)return;
+  const readTime=1050+frame.text.length*117+(frame.hit?360:0);
+  const duration=frame.ms||Math.max(2550,Math.min(9300,readTime));
   if(!reduce())$('.progress i')?.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration,fill:'both'});
   advanceTimer=setTimeout(next,duration);
 }
 function mark(c){return c.id+'-'+c.text+'-'+(c.hit||'')+'-'+c.art}
-function watchable(c){return c&&!c.key&&c.kind!=='end'&&c.kind!=='echo'&&c.kind!=='deed'&&!['again','reply','advert'].includes(c.id)&&g.seen[mark(c)]}
+function watchable(c){
+  return c&&c.kind!=='archive'&&!c.key&&!['end','echo','deed'].includes(c.kind)&&
+    !['again','reply','advert'].includes(c.id)&&g.seen[mark(c)];
+}
 function bottom(){
+  const paused=exitPause||!g.auto;
+  const hint=passive(frame)&&frame.kind!=='echo';
   return `<footer>
     <div class="navleft">
       ${g.at?button('prev',icon('back')+'上一幕','ctrl'):''}
-      ${g.at>0?button('history',icon('undo')+'重选','ctrl'):''}
+      ${g.at?button('history',icon('undo')+'重选','ctrl'):''}
+      ${!g.at&&previous?button('legacy',icon('undo')+'续玩第四版存档','ctrl'):''}
     </div>
+    ${hint?'<span class="guide">'+(paused?'点画面继续':'自动播放中 · 点画面下一句')+'</span>':''}
     <div class="navright">
-      ${watchable(frame)?button('skip',icon('skip')+'跳过看过的','ctrl quick'):''}
-      ${frame.kind==='line'?button('auto',icon(exitPause||!g.auto?'play':'pause')+(exitPause||!g.auto?'自动播放':'暂停播放'),'ctrl auto'):''}
+      ${watchable(frame)?button('skip',icon('skip')+'跳过已看','ctrl quick'):''}
+      ${frame.kind!=='end'?button('auto',icon(paused?'play':'pause')+(paused?'自动播放':passive(frame)?'暂停播放':'自动播放已开'),'ctrl auto','aria-pressed="'+!paused+'"'):''}
     </div>
   </footer>`;
 }
+function sceneView(stage){
+  switch(stage){
+    case 'line':return filmScene();
+    case 'end':return endScene();
+    case 'deed':return deedScene();
+    case 'scope':case 'echo':return consoleScene();
+    case 'phone':case 'archive':case 'photo':case 'arrival':case 'candidate':case 'mission':return Opening.scene();
+    default:return contract();
+  }
+}
 function render(){
-  stopTimer();clearDemo();cancelGesture();fx.replaceChildren();
+  stopTimer();Opening.cancel();clearDemo();cancelGesture();fx.replaceChildren();
   reel=Show.plan(g.answers,g.season);frame=reel[g.at];
   if(frame.kind==='end')g.finished=true;
   save();
   const stage=frame.kind;
-  const body=stage==='phone'?phoneScene():stage==='photo'?photoScene():stage==='line'?filmScene():stage==='end'?endScene():stage==='deed'?deedScene():['scope','echo'].includes(stage)?consoleScene():contract();
+  const body=sceneView(stage);
+  const statusBar=Objectives.bar();
   app.dataset.mode=stage;app.dataset.act=frame.act;app.dataset.shot=frame.id;
-  app.innerHTML=`<div class="wrap">${topBar()}<div class="content">${body}</div>${bottom()}</div>`;
+  app.classList.toggle('hasGoals',!!statusBar);
+  app.innerHTML=`<div class="wrap">${topBar()}${statusBar}<div class="content">${body}</div>${bottom()}</div>`;
+  Opening.bind();
+  Objectives.bind();
   if(stage==='scope'||stage==='echo')bindConsole();
   if(stage==='salary')bindSalary();
   if(stage==='gpu')bindGPU();
@@ -1771,11 +2747,12 @@ function render(){
   }
   if(frame.id==='delivery'&&g.answers.gpu>=100)rain('chip',25);
   if(frame.id==='ban'||frame.id==='veto')jolt();
-  if(frame.id==='move')rain('star',22);
+  if(frame.id==='move'||frame.id==='payreply')rain('star',22);
   if(frame.id==='target'&&Show.stopped(g.answers))rain(Show.exact(g.answers)?'star':'gold',32);
   schedule();window.scrollTo(0,0);
 }
 function next(){
+  if(frame.kind==='archive')return;
   if(pop.open||echoPlaying||frame.key||frame.kind==='end'||g.at>=reel.length-1)return;
   exitPause=false;
   g.seen[mark(frame)]=1;g.at++;render();
@@ -1795,9 +2772,11 @@ function goTo(j){
   const answers={person:g.answers.person};
   for(const r of reel.slice(0,j))if(r.key)answers[r.key]=g.answers[r.key];
   g.answers=answers;g.at=j;g.chat=[];
+  exitPause=passive(reel[j])&&g.auto;
   pop.close();render();snd('rewind');
 }
 function skip(){
+  exitPause=false;
   while(watchable(reel[g.at]))g.at++;
   render();
 }
@@ -1862,12 +2841,12 @@ function bindGPU(){
   const cap=Show.cap(g.answers);
   let count=2,tier=0;
   const cues=[
-    ['cast0','小麦','两张一起跑，能省一年。您先别把手拿开。'],
-    ['cast1','老金','他一共就俩眼睛，要这么多显卡干什么？'],
-    ['scenes2','老金','电费单是要横着打还是竖着打？'],
-    ['bigboss3','小麦','这边在训练模型，隔壁在给街坊供暖！'],
-    ['bigboss3','电力局','到底谁在硅谷造了个太阳？'],
-    ['team1','老金','公司银行账户已空。您要不顺手把我也报销了？']
+    ['cast0','小达','两张一起跑，能省一年。您先别把手拿开。'],
+    ['jin0','财务 · 老金','他一共就俩眼睛，要这么多显卡干什么？'],
+    ['jin1','财务 · 老金','电费单是要横着打还是竖着打？'],
+    ['crew0','小达','这边在训练模型，隔壁在给街坊供暖！'],
+    ['crew0','电力局','到底谁在硅谷造了个太阳？'],
+    ['jin2','财务 · 老金','公司银行账户已空。您要不顺手把我也报销了？']
   ];
   function begin(e){
     if(hold||count>=cap)return;
@@ -1885,7 +2864,7 @@ function bindGPU(){
           tier=index;change(cues[tier],['','一箱！','一百张！','加仓！','买疯了！','刷爆了！'][tier]);tick();jolt();rain('chip',8);
         }
       }
-      if(n===cap){cancelGesture();snd('stamp');btn.textContent='已到上限';change(['cast1','老金','预算和借来的卡都在这儿了。多一张，您自己焊。'],'满仓 '+cap+' 张！');return}
+      if(n===cap){cancelGesture();snd('stamp');btn.textContent='已到上限';change(['jin0','财务 · 老金',(Show.wager(g.answers)?'预算和借调额度都用完了。':'预算全花光了。')+'多一张，您自己焊。'],'满仓 '+cap+' 张！');return}
       hold.animation=requestAnimationFrame(update);
     }
     hold={animation:requestAnimationFrame(update)};
@@ -1931,7 +2910,7 @@ function bindPie(){
     bounds=[Math.min(bounds[0],x),Math.min(bounds[1],y),Math.max(bounds[2],x),Math.max(bounds[3],y)];
     ctx.lineTo(x,y);ctx.strokeStyle='#175aaa';ctx.lineWidth=11;ctx.lineCap='round';ctx.stroke();
     if(!huge&&((bounds[2]-bounds[0])*(bounds[3]-bounds[1])>127000||count>175)){
-      huge=true;change(['bigboss1','小麦','王总，您这一笔下去，已经画到隔壁星系了！'],'饼穿宇宙！');rain('star',20);snd('jackpot');
+      huge=true;change(['bigboss1','小达','王总，您这一笔下去，已经画到隔壁星系了！'],'饼穿宇宙！');rain('star',20);snd('jackpot');
     }
     $('#size').textContent=huge?'宇宙级大饼':'小目标';$('.sketch').classList.add('inked');
   }
@@ -1945,12 +2924,12 @@ function bindAd(){
   el.onclick=()=>{
     if(++n===3)return next();
     el.style.left=n===1?'6%':'80%';el.style.top=n===1?'62%':'39%';snd('puff');
-    $('.advert b').textContent=n===1?'您已成功预约看房。':'再点一次，算您赢。';
+    $('.advert b').textContent=n===1?'已为您预订两笼小笼包。':'再点一次，算您赢。';
   };
 }
 
 function modal(title,html,cls=''){
-  cancelGesture();stopTimer();
+  Opening.cancel();cancelGesture();stopTimer();
   pop.className=cls;
   pop.innerHTML=`<div class="modalhead"><h2>${title}</h2>${tool('close','关闭','close')}</div>${html}`;
   if(!pop.open)pop.showModal();
@@ -1963,7 +2942,7 @@ function menu(){
     ${document.fullscreenEnabled?button('full',icon('full')+(document.fullscreenElement?'退出全屏':'全屏播放'),'secondary'):''}
     ${button('restart',icon('again')+'重新开始','yellow')}
     <small>自动播放只推进对白，轮到你决定就停。按空格继续，按左键回看。进度自动保存在当前浏览器。</small>
-    <small>重选不会改变小麦的人格。重新开始才会换人。<br>本剧纯属虚构。人物、公司、投资和付费操作均为剧情设定。</small></div>`);
+    <small>重选不会改变小达的人格。重新开始才会换人。<br>本剧纯属虚构。人物、公司、投资和付费操作均为剧情设定。</small></div>`);
 }
 function historyList(){
   const list=reel.slice(0,g.at).map((r,j)=>r.key?button('back-'+j,`<b>${Show.labels[r.key]}</b><span>${r.title}</span>${icon('undo')}`,'past'):'').reverse().join('');
@@ -1972,9 +2951,9 @@ function historyList(){
 const context=()=>({...g.answers,end:Show.fate(g.answers)});
 const bubble=m=>`<p class="question">${esc(m.q)}</p><p class="response">${esc(m.a)}</p>`;
 function chat(){
-  modal('麦壳 AI · 十二年后',`<div class="scroll messages"><p class="response">${Show.ending(g.answers).answer}</p>${g.chat.map(bubble).join('')}</div>
+  modal(Echo.brand(context())+' · 十二年后',`<div class="scroll messages"><p class="response">${Show.ending(g.answers).answer}</p>${g.chat.map(bubble).join('')}</div>
     <div class="quickbox">${Echo.questions.map((q,j)=>button('ask-'+j,q)).join('')}</div>
-    <form><input autocomplete="off" maxlength="48" id="question" aria-label="问问麦壳 AI" placeholder="问问它，你当年做过的事"><button class="send">发送</button></form>
+    <form><input autocomplete="off" maxlength="48" id="question" aria-label="问问小黄" placeholder="问问它，你当年做过的事"><button class="send">发送</button></form>
     <div class="chattail"><small>本地剧情对话 · 不联网</small>${button('share',icon('save')+'晒对话','smallBtn')}</div>`,'chat');
   const list=$('.messages');list.scrollTop=list.scrollHeight;
   $('form',pop).onsubmit=e=>{e.preventDefault();ask($('#question').value)};
@@ -2010,13 +2989,17 @@ function action(target){
   const [cmd,arg]=target.split('-');
   switch(cmd){
     case 'next':next();break;
+    case 'objectives':Objectives.open();break;
+    case 'legacy':
+      if(previous){g=JSON.parse(JSON.stringify(previous));exitPause=passive(Show.plan(g.answers,g.season)[g.at])&&g.auto;render()}
+      break;
     case 'prev':goTo(g.at-1);break;
     case 'history':historyList();break;
     case 'back':goTo(Number(arg));break;
     case 'skip':skip();break;
     case 'sound':
       g.muted=!g.muted;save();$('header').outerHTML=topBar();
-      if(g.muted)silence();else{theme();snd('tick')}break;
+      if(g.muted){silence();Opening.quiet()}else{theme();snd('tick')}break;
     case 'full':
       pop.close();(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('浏览器未允许全屏'));break;
     case 'menu':menu();break;
@@ -2051,6 +3034,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(pop.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(frame.kind==='archive'&&e.key===' '&&e.target===document.body){e.preventDefault();Opening.keyboard(e);return}
   if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT'){e.preventDefault();goTo(g.at-1)}
   else if(e.key===' '&&e.target===document.body){e.preventDefault();next()}
   else if(e.key==='Escape'&&!document.fullscreenElement)menu();
@@ -2058,7 +3042,7 @@ document.addEventListener('keydown',e=>{
 let tap;
 app.addEventListener('touchstart',e=>{
   const btn=e.target.closest('button[data-go]'),p=e.touches[0];
-  tap=btn&&btn.id!=='hold'&&e.touches.length===1?{btn,x:p.clientX,y:p.clientY}:null;
+  tap=btn&&btn.id!=='hold'&&btn.id!=='rewindHold'&&e.touches.length===1?{btn,x:p.clientX,y:p.clientY}:null;
 },{passive:true});
 app.addEventListener('touchcancel',()=>tap=null);
 app.addEventListener('touchend',e=>{
@@ -2068,7 +3052,7 @@ app.addEventListener('touchend',e=>{
   if(Math.hypot(p.clientX-t.x,p.clientY-t.y)>16)return;
   e.preventDefault();t.btn.click();
 },{passive:false});
-exitPause=Show.plan(g.answers,g.season)[g.at].kind==='line';
+
 render();
 </script>
 </body>
